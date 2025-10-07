@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.api.biz.tms.mapper.TmsVehicleMapper">
+
+  <select id="selectVehicles" parameterType="map" resultType="map">
+    /* TMS 차량관리 목록 조회 */
+    SELECT
+      V.house_cd,
+      V.com_cd,
+      V.com_id,
+      V.car_id,
+      V.car_reg_no,
+      V.car_name,
+      V.car_yr_spc,
+      V.car_tp_cd,
+      V.car_tn,
+      V.car_tr_lngth,
+      V.car_load_wt,
+      V.car_load_vl,
+      V.dngr_yn,
+      V.chem_yn,
+      V.bt_yn,
+      V.car_sts_cd,
+      V.car_expr_date,
+      V.car_reg_date,
+      V.car_rmk1,
+      V.car_rmk2
+    FROM tms.ttm011d V
+    WHERE V.del_yn = 'N'
+    <if test="carId != null and carId != ''">
+      AND V.car_id ILIKE '%' || #{carId} || '%'
+    </if>
+    <if test="carRegNo != null and carRegNo != ''">
+      AND V.car_reg_no ILIKE '%' || #{carRegNo} || '%'
+    </if>
+    <if test="carStsCd != null and carStsCd != ''">
+      AND V.car_sts_cd = #{carStsCd}
+    </if>
+    ORDER BY V.car_reg_no, V.car_id
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <select id="selectMaintenanceHistory" parameterType="map" resultType="map">
+    /* TMS 차량 유지보수 이력 조회 */
+    SELECT
+      M.house_cd,
+      M.com_cd,
+      M.com_id,
+      M.car_id,
+      M.car_mng_no,
+      M.car_mng_cd,
+      M.car_mng_cnt,
+      M.car_mng_dt,
+      M.car_mng_rmk1,
+      M.car_mng_rmk2
+    FROM tms.ttm012d M
+    WHERE M.del_yn = 'N'
+    <if test="carId != null and carId != ''">
+      AND M.car_id = #{carId}
+    </if>
+    ORDER BY M.car_mng_dt DESC, M.car_mng_no DESC
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <select id="selectDriverInfo" parameterType="map" resultType="map">
+    /* TMS 차량 기사 정보 조회 */
+    SELECT
+      D.house_cd,
+      D.com_cd,
+      D.com_id,
+      D.car_id,
+      D.driver_id,
+      D.drivername,
+      D.driverphone,
+      D.driver_reg_no,
+      D.driver_add,
+      D.driver_hire_dt,
+      D.driver_sts_cd
+    FROM tms.ttm013d D
+    WHERE D.del_yn = 'N'
+    <if test="carId != null and carId != ''">
+      AND D.car_id = #{carId}
+    </if>
+    ORDER BY D.driver_hire_dt DESC, D.driver_id
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+</mapper>
+

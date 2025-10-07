@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:latest
+    container_name: nginx_server
+    restart: always
+    ports:
+      - '80:80' # 호스트의 80번 포트를 컨테이너의 80번 포트에 매핑
+      - '443:443' # HTTPS 지원을 위한 포트 매핑
+    volumes:
+      - ./conf.d:/etc/nginx/conf.d # Nginx 설정 파일 매핑
+      - ./logs:/var/log/nginx # 로그 파일 매핑
+      - /Users/seokbonglee/Documents/Project/gipne/gipne-front/dist:/usr/share/nginx/html # Vue 빌드 파일 반영
+    networks:
+      - nginx_network
+
+networks:
+  nginx_network:
+    driver: bridge

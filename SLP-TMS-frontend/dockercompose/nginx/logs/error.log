@@ -1,0 +1,776 @@
+2025/03/29 11:07:08 [notice] 1#1: using the "epoll" event method
+2025/03/29 11:07:08 [notice] 1#1: nginx/1.27.4
+2025/03/29 11:07:08 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) 
+2025/03/29 11:07:08 [notice] 1#1: OS: Linux 6.10.14-linuxkit
+2025/03/29 11:07:08 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2025/03/29 11:07:08 [notice] 1#1: start worker processes
+2025/03/29 11:07:08 [notice] 1#1: start worker process 20
+2025/03/29 11:07:08 [notice] 1#1: start worker process 21
+2025/03/29 11:07:08 [notice] 1#1: start worker process 22
+2025/03/29 11:07:08 [notice] 1#1: start worker process 23
+2025/03/29 11:07:08 [notice] 1#1: start worker process 24
+2025/03/29 11:07:08 [notice] 1#1: start worker process 25
+2025/03/29 11:07:08 [notice] 1#1: start worker process 26
+2025/03/29 11:07:08 [notice] 1#1: start worker process 27
+2025/03/29 11:07:08 [notice] 1#1: start worker process 28
+2025/03/29 11:07:08 [notice] 1#1: start worker process 29
+2025/03/29 11:07:08 [notice] 1#1: start worker process 30
+2025/03/29 11:07:08 [notice] 1#1: start worker process 31
+2025/03/29 11:07:08 [notice] 1#1: start worker process 32
+2025/03/29 11:07:08 [notice] 1#1: start worker process 33
+2025/03/29 11:07:08 [notice] 1#1: start worker process 34
+2025/03/29 11:07:08 [notice] 1#1: start worker process 35
+2025/03/29 11:08:25 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down
+2025/03/29 11:08:25 [notice] 20#20: gracefully shutting down
+2025/03/29 11:08:25 [notice] 26#26: gracefully shutting down
+2025/03/29 11:08:25 [notice] 21#21: gracefully shutting down
+2025/03/29 11:08:25 [notice] 21#21: exiting
+2025/03/29 11:08:25 [notice] 22#22: gracefully shutting down
+2025/03/29 11:08:25 [notice] 23#23: gracefully shutting down
+2025/03/29 11:08:25 [notice] 24#24: gracefully shutting down
+2025/03/29 11:08:25 [notice] 24#24: exiting
+2025/03/29 11:08:25 [notice] 25#25: gracefully shutting down
+2025/03/29 11:08:25 [notice] 20#20: exiting
+2025/03/29 11:08:25 [notice] 27#27: gracefully shutting down
+2025/03/29 11:08:25 [notice] 27#27: exiting
+2025/03/29 11:08:25 [notice] 28#28: gracefully shutting down
+2025/03/29 11:08:25 [notice] 28#28: exiting
+2025/03/29 11:08:25 [notice] 29#29: gracefully shutting down
+2025/03/29 11:08:25 [notice] 29#29: exiting
+2025/03/29 11:08:25 [notice] 30#30: gracefully shutting down
+2025/03/29 11:08:25 [notice] 30#30: exiting
+2025/03/29 11:08:25 [notice] 31#31: gracefully shutting down
+2025/03/29 11:08:25 [notice] 31#31: exiting
+2025/03/29 11:08:25 [notice] 26#26: exiting
+2025/03/29 11:08:25 [notice] 33#33: gracefully shutting down
+2025/03/29 11:08:25 [notice] 33#33: exiting
+2025/03/29 11:08:25 [notice] 32#32: gracefully shutting down
+2025/03/29 11:08:25 [notice] 32#32: exiting
+2025/03/29 11:08:25 [notice] 34#34: gracefully shutting down
+2025/03/29 11:08:25 [notice] 34#34: exiting
+2025/03/29 11:08:25 [notice] 35#35: gracefully shutting down
+2025/03/29 11:08:25 [notice] 21#21: exit
+2025/03/29 11:08:25 [notice] 22#22: exiting
+2025/03/29 11:08:25 [notice] 23#23: exiting
+2025/03/29 11:08:25 [notice] 24#24: exit
+2025/03/29 11:08:25 [notice] 25#25: exiting
+2025/03/29 11:08:25 [notice] 20#20: exit
+2025/03/29 11:08:25 [notice] 27#27: exit
+2025/03/29 11:08:25 [notice] 28#28: exit
+2025/03/29 11:08:25 [notice] 29#29: exit
+2025/03/29 11:08:25 [notice] 30#30: exit
+2025/03/29 11:08:25 [notice] 31#31: exit
+2025/03/29 11:08:25 [notice] 26#26: exit
+2025/03/29 11:08:25 [notice] 33#33: exit
+2025/03/29 11:08:25 [notice] 32#32: exit
+2025/03/29 11:08:25 [notice] 34#34: exit
+2025/03/29 11:08:25 [notice] 35#35: exiting
+2025/03/29 11:08:25 [notice] 22#22: exit
+2025/03/29 11:08:25 [notice] 23#23: exit
+2025/03/29 11:08:25 [notice] 25#25: exit
+2025/03/29 11:08:25 [notice] 35#35: exit
+2025/03/29 11:08:25 [notice] 1#1: signal 17 (SIGCHLD) received from 24
+2025/03/29 11:08:25 [notice] 1#1: worker process 20 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 21 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 22 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 24 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 25 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 26 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 27 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 28 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 29 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 30 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 31 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 32 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 33 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 23 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 34 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: worker process 35 exited with code 0
+2025/03/29 11:08:25 [notice] 1#1: exit
+2025/03/29 11:08:27 [notice] 1#1: using the "epoll" event method
+2025/03/29 11:08:27 [notice] 1#1: nginx/1.27.4
+2025/03/29 11:08:27 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) 
+2025/03/29 11:08:27 [notice] 1#1: OS: Linux 6.10.14-linuxkit
+2025/03/29 11:08:27 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2025/03/29 11:08:27 [notice] 1#1: start worker processes
+2025/03/29 11:08:27 [notice] 1#1: start worker process 28
+2025/03/29 11:08:27 [notice] 1#1: start worker process 29
+2025/03/29 11:08:27 [notice] 1#1: start worker process 30
+2025/03/29 11:08:27 [notice] 1#1: start worker process 31
+2025/03/29 11:08:27 [notice] 1#1: start worker process 32
+2025/03/29 11:08:27 [notice] 1#1: start worker process 33
+2025/03/29 11:08:27 [notice] 1#1: start worker process 34
+2025/03/29 11:08:27 [notice] 1#1: start worker process 35
+2025/03/29 11:08:27 [notice] 1#1: start worker process 36
+2025/03/29 11:08:27 [notice] 1#1: start worker process 37
+2025/03/29 11:08:27 [notice] 1#1: start worker process 38
+2025/03/29 11:08:27 [notice] 1#1: start worker process 39
+2025/03/29 11:08:27 [notice] 1#1: start worker process 40
+2025/03/29 11:08:27 [notice] 1#1: start worker process 41
+2025/03/29 11:08:27 [notice] 1#1: start worker process 42
+2025/03/29 11:08:27 [notice] 1#1: start worker process 43
+2025/03/29 11:10:00 [error] 33#33: *6 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "localhost:7000"
+2025/03/29 11:10:00 [error] 33#33: *6 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "localhost:7000"
+2025/03/29 11:21:23 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down
+2025/03/29 11:21:23 [notice] 28#28: gracefully shutting down
+2025/03/29 11:21:23 [notice] 38#38: gracefully shutting down
+2025/03/29 11:21:23 [notice] 29#29: gracefully shutting down
+2025/03/29 11:21:23 [notice] 33#33: gracefully shutting down
+2025/03/29 11:21:23 [notice] 30#30: gracefully shutting down
+2025/03/29 11:21:23 [notice] 32#32: gracefully shutting down
+2025/03/29 11:21:23 [notice] 34#34: gracefully shutting down
+2025/03/29 11:21:23 [notice] 35#35: gracefully shutting down
+2025/03/29 11:21:23 [notice] 35#35: exiting
+2025/03/29 11:21:23 [notice] 36#36: gracefully shutting down
+2025/03/29 11:21:23 [notice] 31#31: gracefully shutting down
+2025/03/29 11:21:23 [notice] 40#40: gracefully shutting down
+2025/03/29 11:21:23 [notice] 37#37: gracefully shutting down
+2025/03/29 11:21:23 [notice] 39#39: gracefully shutting down
+2025/03/29 11:21:23 [notice] 28#28: exiting
+2025/03/29 11:21:23 [notice] 41#41: gracefully shutting down
+2025/03/29 11:21:23 [notice] 42#42: gracefully shutting down
+2025/03/29 11:21:23 [notice] 43#43: gracefully shutting down
+2025/03/29 11:21:23 [notice] 38#38: exiting
+2025/03/29 11:21:23 [notice] 29#29: exiting
+2025/03/29 11:21:23 [notice] 33#33: exiting
+2025/03/29 11:21:23 [notice] 30#30: exiting
+2025/03/29 11:21:23 [notice] 32#32: exiting
+2025/03/29 11:21:23 [notice] 34#34: exiting
+2025/03/29 11:21:23 [notice] 35#35: exit
+2025/03/29 11:21:23 [notice] 36#36: exiting
+2025/03/29 11:21:23 [notice] 31#31: exiting
+2025/03/29 11:21:23 [notice] 40#40: exiting
+2025/03/29 11:21:23 [notice] 37#37: exiting
+2025/03/29 11:21:23 [notice] 39#39: exiting
+2025/03/29 11:21:23 [notice] 28#28: exit
+2025/03/29 11:21:23 [notice] 41#41: exiting
+2025/03/29 11:21:23 [notice] 42#42: exiting
+2025/03/29 11:21:23 [notice] 43#43: exiting
+2025/03/29 11:21:23 [notice] 38#38: exit
+2025/03/29 11:21:23 [notice] 29#29: exit
+2025/03/29 11:21:23 [notice] 33#33: exit
+2025/03/29 11:21:23 [notice] 30#30: exit
+2025/03/29 11:21:23 [notice] 32#32: exit
+2025/03/29 11:21:23 [notice] 34#34: exit
+2025/03/29 11:21:23 [notice] 36#36: exit
+2025/03/29 11:21:23 [notice] 31#31: exit
+2025/03/29 11:21:23 [notice] 40#40: exit
+2025/03/29 11:21:23 [notice] 37#37: exit
+2025/03/29 11:21:23 [notice] 39#39: exit
+2025/03/29 11:21:23 [notice] 41#41: exit
+2025/03/29 11:21:23 [notice] 42#42: exit
+2025/03/29 11:21:23 [notice] 43#43: exit
+2025/03/29 11:21:23 [notice] 1#1: signal 17 (SIGCHLD) received from 28
+2025/03/29 11:21:23 [notice] 1#1: worker process 28 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 29 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 30 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 31 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 32 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 33 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 35 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 37 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:21:23 [notice] 1#1: signal 17 (SIGCHLD) received from 35
+2025/03/29 11:21:23 [notice] 1#1: signal 17 (SIGCHLD) received from 40
+2025/03/29 11:21:23 [notice] 1#1: worker process 34 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 38 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 40 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 42 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:21:23 [notice] 1#1: signal 17 (SIGCHLD) received from 34
+2025/03/29 11:21:23 [notice] 1#1: signal 17 (SIGCHLD) received from 43
+2025/03/29 11:21:23 [notice] 1#1: worker process 36 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 39 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 41 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: worker process 43 exited with code 0
+2025/03/29 11:21:23 [notice] 1#1: exit
+2025/03/29 11:21:30 [notice] 1#1: using the "epoll" event method
+2025/03/29 11:21:30 [notice] 1#1: nginx/1.27.4
+2025/03/29 11:21:30 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) 
+2025/03/29 11:21:30 [notice] 1#1: OS: Linux 6.10.14-linuxkit
+2025/03/29 11:21:30 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2025/03/29 11:21:30 [notice] 1#1: start worker processes
+2025/03/29 11:21:30 [notice] 1#1: start worker process 28
+2025/03/29 11:21:30 [notice] 1#1: start worker process 29
+2025/03/29 11:21:30 [notice] 1#1: start worker process 30
+2025/03/29 11:21:30 [notice] 1#1: start worker process 31
+2025/03/29 11:21:30 [notice] 1#1: start worker process 32
+2025/03/29 11:21:30 [notice] 1#1: start worker process 33
+2025/03/29 11:21:30 [notice] 1#1: start worker process 34
+2025/03/29 11:21:30 [notice] 1#1: start worker process 35
+2025/03/29 11:21:30 [notice] 1#1: start worker process 36
+2025/03/29 11:21:30 [notice] 1#1: start worker process 37
+2025/03/29 11:21:30 [notice] 1#1: start worker process 38
+2025/03/29 11:21:30 [notice] 1#1: start worker process 39
+2025/03/29 11:21:30 [notice] 1#1: start worker process 40
+2025/03/29 11:21:30 [notice] 1#1: start worker process 41
+2025/03/29 11:21:30 [notice] 1#1: start worker process 42
+2025/03/29 11:21:30 [notice] 1#1: start worker process 43
+2025/03/29 11:21:38 [error] 28#28: *1 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "localhost:7000"
+2025/03/29 11:21:39 [error] 28#28: *1 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "localhost:7000"
+2025/03/29 11:21:40 [error] 28#28: *1 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "localhost:7000"
+2025/03/29 11:21:40 [error] 28#28: *1 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "localhost:7000"
+2025/03/29 11:22:06 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down
+2025/03/29 11:22:06 [notice] 29#29: gracefully shutting down
+2025/03/29 11:22:06 [notice] 36#36: gracefully shutting down
+2025/03/29 11:22:06 [notice] 30#30: gracefully shutting down
+2025/03/29 11:22:06 [notice] 28#28: gracefully shutting down
+2025/03/29 11:22:06 [notice] 32#32: gracefully shutting down
+2025/03/29 11:22:06 [notice] 33#33: gracefully shutting down
+2025/03/29 11:22:06 [notice] 33#33: exiting
+2025/03/29 11:22:06 [notice] 34#34: gracefully shutting down
+2025/03/29 11:22:06 [notice] 34#34: exiting
+2025/03/29 11:22:06 [notice] 31#31: gracefully shutting down
+2025/03/29 11:22:06 [notice] 35#35: gracefully shutting down
+2025/03/29 11:22:06 [notice] 35#35: exiting
+2025/03/29 11:22:06 [notice] 37#37: gracefully shutting down
+2025/03/29 11:22:06 [notice] 38#38: gracefully shutting down
+2025/03/29 11:22:06 [notice] 38#38: exiting
+2025/03/29 11:22:06 [notice] 39#39: gracefully shutting down
+2025/03/29 11:22:06 [notice] 40#40: gracefully shutting down
+2025/03/29 11:22:06 [notice] 41#41: gracefully shutting down
+2025/03/29 11:22:06 [notice] 42#42: gracefully shutting down
+2025/03/29 11:22:06 [notice] 42#42: exiting
+2025/03/29 11:22:06 [notice] 36#36: exiting
+2025/03/29 11:22:06 [notice] 43#43: gracefully shutting down
+2025/03/29 11:22:06 [notice] 30#30: exiting
+2025/03/29 11:22:06 [notice] 30#30: exit
+2025/03/29 11:22:06 [notice] 28#28: exiting
+2025/03/29 11:22:06 [notice] 32#32: exiting
+2025/03/29 11:22:06 [notice] 28#28: exit
+2025/03/29 11:22:06 [notice] 33#33: exit
+2025/03/29 11:22:06 [notice] 34#34: exit
+2025/03/29 11:22:06 [notice] 31#31: exiting
+2025/03/29 11:22:06 [notice] 35#35: exit
+2025/03/29 11:22:06 [notice] 37#37: exiting
+2025/03/29 11:22:06 [notice] 38#38: exit
+2025/03/29 11:22:06 [notice] 39#39: exiting
+2025/03/29 11:22:06 [notice] 40#40: exiting
+2025/03/29 11:22:06 [notice] 41#41: exiting
+2025/03/29 11:22:06 [notice] 42#42: exit
+2025/03/29 11:22:06 [notice] 36#36: exit
+2025/03/29 11:22:06 [notice] 43#43: exiting
+2025/03/29 11:22:06 [notice] 32#32: exit
+2025/03/29 11:22:06 [notice] 31#31: exit
+2025/03/29 11:22:06 [notice] 37#37: exit
+2025/03/29 11:22:06 [notice] 39#39: exit
+2025/03/29 11:22:06 [notice] 40#40: exit
+2025/03/29 11:22:06 [notice] 41#41: exit
+2025/03/29 11:22:06 [notice] 43#43: exit
+2025/03/29 11:22:06 [notice] 1#1: signal 17 (SIGCHLD) received from 28
+2025/03/29 11:22:06 [notice] 1#1: worker process 28 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 30 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 34 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 36 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 38 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:22:06 [notice] 1#1: signal 17 (SIGCHLD) received from 34
+2025/03/29 11:22:06 [notice] 1#1: signal 17 (SIGCHLD) received from 33
+2025/03/29 11:22:06 [notice] 1#1: worker process 31 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 32 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 33 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 35 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 37 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 39 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 40 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 41 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 42 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: worker process 43 exited with code 0
+2025/03/29 11:22:06 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:22:06 [notice] 1#1: signal 17 (SIGCHLD) received from 32
+2025/03/29 11:22:20 [notice] 1#1: using the "epoll" event method
+2025/03/29 11:22:20 [notice] 1#1: nginx/1.27.4
+2025/03/29 11:22:20 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) 
+2025/03/29 11:22:20 [notice] 1#1: OS: Linux 6.10.14-linuxkit
+2025/03/29 11:22:20 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2025/03/29 11:22:20 [notice] 1#1: start worker processes
+2025/03/29 11:22:20 [notice] 1#1: start worker process 28
+2025/03/29 11:22:20 [notice] 1#1: start worker process 29
+2025/03/29 11:22:20 [notice] 1#1: start worker process 30
+2025/03/29 11:22:20 [notice] 1#1: start worker process 31
+2025/03/29 11:22:20 [notice] 1#1: start worker process 32
+2025/03/29 11:22:20 [notice] 1#1: start worker process 33
+2025/03/29 11:22:20 [notice] 1#1: start worker process 34
+2025/03/29 11:22:20 [notice] 1#1: start worker process 35
+2025/03/29 11:22:20 [notice] 1#1: start worker process 36
+2025/03/29 11:22:20 [notice] 1#1: start worker process 37
+2025/03/29 11:22:20 [notice] 1#1: start worker process 38
+2025/03/29 11:22:20 [notice] 1#1: start worker process 39
+2025/03/29 11:22:20 [notice] 1#1: start worker process 40
+2025/03/29 11:22:20 [notice] 1#1: start worker process 41
+2025/03/29 11:22:20 [notice] 1#1: start worker process 42
+2025/03/29 11:22:20 [notice] 1#1: start worker process 43
+2025/03/29 11:24:40 [error] 35#35: *8 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195"
+2025/03/29 11:25:27 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down
+2025/03/29 11:25:27 [notice] 28#28: gracefully shutting down
+2025/03/29 11:25:27 [notice] 29#29: gracefully shutting down
+2025/03/29 11:25:27 [notice] 30#30: gracefully shutting down
+2025/03/29 11:25:27 [notice] 31#31: gracefully shutting down
+2025/03/29 11:25:27 [notice] 31#31: exiting
+2025/03/29 11:25:27 [notice] 32#32: gracefully shutting down
+2025/03/29 11:25:27 [notice] 33#33: gracefully shutting down
+2025/03/29 11:25:27 [notice] 34#34: gracefully shutting down
+2025/03/29 11:25:27 [notice] 35#35: gracefully shutting down
+2025/03/29 11:25:27 [notice] 36#36: gracefully shutting down
+2025/03/29 11:25:27 [notice] 37#37: gracefully shutting down
+2025/03/29 11:25:27 [notice] 38#38: gracefully shutting down
+2025/03/29 11:25:27 [notice] 39#39: gracefully shutting down
+2025/03/29 11:25:27 [notice] 40#40: gracefully shutting down
+2025/03/29 11:25:27 [notice] 41#41: gracefully shutting down
+2025/03/29 11:25:27 [notice] 41#41: exiting
+2025/03/29 11:25:27 [notice] 43#43: gracefully shutting down
+2025/03/29 11:25:27 [notice] 43#43: exiting
+2025/03/29 11:25:27 [notice] 42#42: gracefully shutting down
+2025/03/29 11:25:27 [notice] 42#42: exiting
+2025/03/29 11:25:27 [notice] 28#28: exiting
+2025/03/29 11:25:27 [notice] 29#29: exiting
+2025/03/29 11:25:27 [notice] 30#30: exiting
+2025/03/29 11:25:27 [notice] 31#31: exit
+2025/03/29 11:25:27 [notice] 32#32: exiting
+2025/03/29 11:25:27 [notice] 33#33: exiting
+2025/03/29 11:25:27 [notice] 35#35: exiting
+2025/03/29 11:25:27 [notice] 36#36: exiting
+2025/03/29 11:25:27 [notice] 37#37: exiting
+2025/03/29 11:25:27 [notice] 38#38: exiting
+2025/03/29 11:25:27 [notice] 39#39: exiting
+2025/03/29 11:25:27 [notice] 40#40: exiting
+2025/03/29 11:25:27 [notice] 41#41: exit
+2025/03/29 11:25:27 [notice] 43#43: exit
+2025/03/29 11:25:27 [notice] 42#42: exit
+2025/03/29 11:25:27 [notice] 28#28: exit
+2025/03/29 11:25:27 [notice] 29#29: exit
+2025/03/29 11:25:27 [notice] 30#30: exit
+2025/03/29 11:25:27 [notice] 32#32: exit
+2025/03/29 11:25:27 [notice] 33#33: exit
+2025/03/29 11:25:27 [notice] 35#35: exit
+2025/03/29 11:25:27 [notice] 36#36: exit
+2025/03/29 11:25:27 [notice] 37#37: exit
+2025/03/29 11:25:27 [notice] 38#38: exit
+2025/03/29 11:25:27 [notice] 39#39: exit
+2025/03/29 11:25:27 [notice] 40#40: exit
+2025/03/29 11:25:27 [notice] 1#1: signal 17 (SIGCHLD) received from 43
+2025/03/29 11:25:27 [notice] 1#1: worker process 28 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 29 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 31 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 33 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 35 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 36 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 38 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 39 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 40 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 41 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 42 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 43 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:25:27 [notice] 1#1: signal 17 (SIGCHLD) received from 39
+2025/03/29 11:25:27 [notice] 1#1: signal 17 (SIGCHLD) received from 37
+2025/03/29 11:25:27 [notice] 1#1: worker process 37 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:25:27 [notice] 1#1: signal 17 (SIGCHLD) received from 32
+2025/03/29 11:25:27 [notice] 1#1: worker process 30 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: worker process 32 exited with code 0
+2025/03/29 11:25:27 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:25:27 [notice] 1#1: signal 17 (SIGCHLD) received from 30
+2025/03/29 11:25:47 [notice] 1#1: using the "epoll" event method
+2025/03/29 11:25:47 [notice] 1#1: nginx/1.27.4
+2025/03/29 11:25:47 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) 
+2025/03/29 11:25:47 [notice] 1#1: OS: Linux 6.10.14-linuxkit
+2025/03/29 11:25:47 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2025/03/29 11:25:47 [notice] 1#1: start worker processes
+2025/03/29 11:25:47 [notice] 1#1: start worker process 28
+2025/03/29 11:25:47 [notice] 1#1: start worker process 29
+2025/03/29 11:25:47 [notice] 1#1: start worker process 30
+2025/03/29 11:25:47 [notice] 1#1: start worker process 31
+2025/03/29 11:25:47 [notice] 1#1: start worker process 32
+2025/03/29 11:25:47 [notice] 1#1: start worker process 33
+2025/03/29 11:25:47 [notice] 1#1: start worker process 34
+2025/03/29 11:25:47 [notice] 1#1: start worker process 35
+2025/03/29 11:25:47 [notice] 1#1: start worker process 36
+2025/03/29 11:25:47 [notice] 1#1: start worker process 37
+2025/03/29 11:25:47 [notice] 1#1: start worker process 38
+2025/03/29 11:25:47 [notice] 1#1: start worker process 39
+2025/03/29 11:25:47 [notice] 1#1: start worker process 40
+2025/03/29 11:25:47 [notice] 1#1: start worker process 41
+2025/03/29 11:25:47 [notice] 1#1: start worker process 42
+2025/03/29 11:25:47 [notice] 1#1: start worker process 43
+2025/03/29 11:25:50 [error] 28#28: *1 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195"
+2025/03/29 11:26:13 [error] 30#30: *3 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195"
+2025/03/29 11:27:00 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down
+2025/03/29 11:27:00 [notice] 28#28: gracefully shutting down
+2025/03/29 11:27:00 [notice] 32#32: gracefully shutting down
+2025/03/29 11:27:00 [notice] 29#29: gracefully shutting down
+2025/03/29 11:27:00 [notice] 30#30: gracefully shutting down
+2025/03/29 11:27:00 [notice] 30#30: exiting
+2025/03/29 11:27:00 [notice] 31#31: gracefully shutting down
+2025/03/29 11:27:00 [notice] 33#33: gracefully shutting down
+2025/03/29 11:27:00 [notice] 34#34: gracefully shutting down
+2025/03/29 11:27:00 [notice] 35#35: gracefully shutting down
+2025/03/29 11:27:00 [notice] 28#28: exiting
+2025/03/29 11:27:00 [notice] 36#36: gracefully shutting down
+2025/03/29 11:27:00 [notice] 36#36: exiting
+2025/03/29 11:27:00 [notice] 37#37: gracefully shutting down
+2025/03/29 11:27:00 [notice] 38#38: gracefully shutting down
+2025/03/29 11:27:00 [notice] 39#39: gracefully shutting down
+2025/03/29 11:27:00 [notice] 32#32: exiting
+2025/03/29 11:27:00 [notice] 40#40: gracefully shutting down
+2025/03/29 11:27:00 [notice] 41#41: gracefully shutting down
+2025/03/29 11:27:00 [notice] 41#41: exiting
+2025/03/29 11:27:00 [notice] 42#42: gracefully shutting down
+2025/03/29 11:27:00 [notice] 43#43: gracefully shutting down
+2025/03/29 11:27:00 [notice] 29#29: exiting
+2025/03/29 11:27:00 [notice] 30#30: exit
+2025/03/29 11:27:00 [notice] 31#31: exiting
+2025/03/29 11:27:00 [notice] 33#33: exiting
+2025/03/29 11:27:00 [notice] 34#34: exiting
+2025/03/29 11:27:00 [notice] 35#35: exiting
+2025/03/29 11:27:00 [notice] 28#28: exit
+2025/03/29 11:27:00 [notice] 36#36: exit
+2025/03/29 11:27:00 [notice] 37#37: exiting
+2025/03/29 11:27:00 [notice] 38#38: exiting
+2025/03/29 11:27:00 [notice] 39#39: exiting
+2025/03/29 11:27:00 [notice] 32#32: exit
+2025/03/29 11:27:00 [notice] 40#40: exiting
+2025/03/29 11:27:00 [notice] 41#41: exit
+2025/03/29 11:27:00 [notice] 42#42: exiting
+2025/03/29 11:27:00 [notice] 43#43: exiting
+2025/03/29 11:27:00 [notice] 29#29: exit
+2025/03/29 11:27:00 [notice] 31#31: exit
+2025/03/29 11:27:00 [notice] 33#33: exit
+2025/03/29 11:27:00 [notice] 34#34: exit
+2025/03/29 11:27:00 [notice] 35#35: exit
+2025/03/29 11:27:00 [notice] 37#37: exit
+2025/03/29 11:27:00 [notice] 38#38: exit
+2025/03/29 11:27:00 [notice] 39#39: exit
+2025/03/29 11:27:00 [notice] 40#40: exit
+2025/03/29 11:27:00 [notice] 42#42: exit
+2025/03/29 11:27:00 [notice] 43#43: exit
+2025/03/29 11:27:00 [notice] 1#1: signal 17 (SIGCHLD) received from 31
+2025/03/29 11:27:00 [notice] 1#1: worker process 31 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:27:00 [notice] 1#1: signal 17 (SIGCHLD) received from 36
+2025/03/29 11:27:00 [notice] 1#1: worker process 30 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 29 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 32 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 33 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 34 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 35 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 36 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 37 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 40 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 41 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:27:00 [notice] 1#1: signal 17 (SIGCHLD) received from 41
+2025/03/29 11:27:00 [notice] 1#1: signal 17 (SIGCHLD) received from 42
+2025/03/29 11:27:00 [notice] 1#1: worker process 28 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 39 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 42 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: worker process 43 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/29 11:27:00 [notice] 1#1: signal 17 (SIGCHLD) received from 28
+2025/03/29 11:27:00 [notice] 1#1: signal 17 (SIGCHLD) received from 38
+2025/03/29 11:27:00 [notice] 1#1: worker process 38 exited with code 0
+2025/03/29 11:27:00 [notice] 1#1: exit
+2025/03/29 11:27:04 [notice] 1#1: using the "epoll" event method
+2025/03/29 11:27:04 [notice] 1#1: nginx/1.27.4
+2025/03/29 11:27:04 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) 
+2025/03/29 11:27:04 [notice] 1#1: OS: Linux 6.10.14-linuxkit
+2025/03/29 11:27:04 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2025/03/29 11:27:04 [notice] 1#1: start worker processes
+2025/03/29 11:27:04 [notice] 1#1: start worker process 28
+2025/03/29 11:27:04 [notice] 1#1: start worker process 29
+2025/03/29 11:27:04 [notice] 1#1: start worker process 30
+2025/03/29 11:27:04 [notice] 1#1: start worker process 31
+2025/03/29 11:27:04 [notice] 1#1: start worker process 32
+2025/03/29 11:27:04 [notice] 1#1: start worker process 33
+2025/03/29 11:27:04 [notice] 1#1: start worker process 34
+2025/03/29 11:27:04 [notice] 1#1: start worker process 35
+2025/03/29 11:27:04 [notice] 1#1: start worker process 36
+2025/03/29 11:27:04 [notice] 1#1: start worker process 37
+2025/03/29 11:27:04 [notice] 1#1: start worker process 38
+2025/03/29 11:27:04 [notice] 1#1: start worker process 39
+2025/03/29 11:27:04 [notice] 1#1: start worker process 40
+2025/03/29 11:27:04 [notice] 1#1: start worker process 41
+2025/03/29 11:27:04 [notice] 1#1: start worker process 42
+2025/03/29 11:27:04 [notice] 1#1: start worker process 43
+2025/03/29 11:27:06 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195"
+2025/03/29 11:27:12 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195"
+2025/03/29 11:27:13 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195"
+2025/03/29 11:27:13 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195"
+2025/03/29 11:27:37 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195"
+2025/03/29 11:39:37 [error] 32#32: *23 open() "/usr/share/nginx/html/welding/WELDER_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDER_MGT HTTP/1.1", host: "116.123.93.195", referrer: "http://116.123.93.195/login/manage_login"
+2025/03/29 12:09:13 [error] 28#28: *44 open() "/usr/share/nginx/html/welding/WELDER_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDER_MGT HTTP/1.1", host: "116.123.93.195"
+2025/03/29 14:17:31 [error] 30#30: *53 open() "/usr/share/nginx/html/hudson" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /hudson HTTP/1.1", host: "116.123.93.195"
+2025/03/29 17:31:16 [error] 31#31: *69 open() "/usr/share/nginx/html/robots.txt" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /robots.txt HTTP/1.1", host: "116.123.93.195"
+2025/03/29 17:31:16 [error] 31#31: *70 open() "/usr/share/nginx/html/sitemap.xml" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /sitemap.xml HTTP/1.1", host: "116.123.93.195"
+2025/03/29 17:31:17 [error] 31#31: *72 open() "/usr/share/nginx/html/config.json" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /config.json HTTP/1.1", host: "116.123.93.195"
+2025/03/29 17:55:37 [error] 31#31: *76 open() "/usr/share/nginx/html/druid/index.html" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /druid/index.html HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:53 [error] 33#33: *97 open() "/usr/share/nginx/html/www/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /www/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:53 [error] 33#33: *98 open() "/usr/share/nginx/html/public/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /public/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:54 [error] 33#33: *99 open() "/usr/share/nginx/html/admin/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /admin/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:54 [error] 33#33: *100 open() "/usr/share/nginx/html/.env.dev.local" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.dev.local HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:55 [error] 33#33: *101 open() "/usr/share/nginx/html/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:55 [error] 33#33: *102 open() "/usr/share/nginx/html/.env.uat" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.uat HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:56 [error] 33#33: *103 open() "/usr/share/nginx/html/src/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /src/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:56 [error] 33#33: *104 open() "/usr/share/nginx/html/core/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /core/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:57 [error] 33#33: *105 open() "/usr/share/nginx/html/files/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /files/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:57 [error] 33#33: *106 open() "/usr/share/nginx/html/.env.secret" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.secret HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:58 [error] 33#33: *107 open() "/usr/share/nginx/html/.env.stage" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.stage HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:58 [error] 33#33: *108 open() "/usr/share/nginx/html/settings/.env" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /settings/.env HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:59 [error] 33#33: *109 open() "/usr/share/nginx/html/.env.template" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.template HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:38:59 [error] 33#33: *110 open() "/usr/share/nginx/html/.env.ci" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.ci HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:00 [error] 33#33: *111 open() "/usr/share/nginx/html/.env.development.local" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.development.local HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:00 [error] 33#33: *112 open() "/usr/share/nginx/html/.env_sample" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env_sample HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:01 [error] 34#34: *113 open() "/usr/share/nginx/html/api/.env" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /api/.env HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:02 [error] 34#34: *114 open() "/usr/share/nginx/html/build/.env" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /build/.env HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:02 [error] 34#34: *115 open() "/usr/share/nginx/html/static../.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /static../.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:03 [error] 34#34: *116 open() "/usr/share/nginx/html/.aws/credentials" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.aws/credentials HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:03 [error] 34#34: *117 open() "/usr/share/nginx/html/config.json" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /config.json HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:04 [error] 34#34: *118 open() "/usr/share/nginx/html/.env.preprod" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.preprod HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:04 [error] 34#34: *119 open() "/usr/share/nginx/html/project/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /project/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:05 [error] 34#34: *120 open() "/usr/share/nginx/html/.env.bak" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.bak HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:05 [error] 34#34: *121 open() "/usr/share/nginx/html/.env.dist" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.dist HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:06 [error] 34#34: *122 open() "/usr/share/nginx/html/.env.sandbox" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.sandbox HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:06 [error] 34#34: *123 open() "/usr/share/nginx/html/.env.testing" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.testing HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:07 [error] 34#34: *124 open() "/usr/share/nginx/html/api/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /api/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:07 [error] 34#34: *125 open() "/usr/share/nginx/html/.env.production.local" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.production.local HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:08 [error] 34#34: *126 open() "/usr/share/nginx/html/config/.env" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /config/.env HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:08 [error] 34#34: *127 open() "/usr/share/nginx/html/docker-compose.prod.yml" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /docker-compose.prod.yml HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:09 [error] 34#34: *128 open() "/usr/share/nginx/html/.env.prod" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.prod HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:09 [error] 35#35: *129 open() "/usr/share/nginx/html/backup/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /backup/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:10 [error] 35#35: *130 open() "/usr/share/nginx/html/data/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /data/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:10 [error] 35#35: *131 open() "/usr/share/nginx/html/dev/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /dev/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:11 [error] 35#35: *132 open() "/usr/share/nginx/html/.env.live" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.live HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:11 [error] 35#35: *133 open() "/usr/share/nginx/html/.env.production" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.production HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:12 [error] 35#35: *134 open() "/usr/share/nginx/html/assets../.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /assets../.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:13 [error] 35#35: *135 open() "/usr/share/nginx/html/server/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /server/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:13 [error] 35#35: *136 open() "/usr/share/nginx/html/configuration/.env" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /configuration/.env HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:14 [error] 35#35: *137 open() "/usr/share/nginx/html/.env.test" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.test HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:14 [error] 35#35: *138 open() "/usr/share/nginx/html/.env.config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:15 [error] 35#35: *139 open() "/usr/share/nginx/html/.env.default" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.default HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:15 [error] 35#35: *140 open() "/usr/share/nginx/html/.env.backup" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.backup HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:18 [error] 35#35: *142 open() "/usr/share/nginx/html/.env.save" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.save HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:18 [error] 35#35: *143 open() "/usr/share/nginx/html/app/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /app/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:19 [error] 35#35: *144 open() "/usr/share/nginx/html/media/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /media/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:19 [error] 36#36: *145 open() "/usr/share/nginx/html/prod/.env" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /prod/.env HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:20 [error] 36#36: *146 open() "/usr/share/nginx/html/media../.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /media../.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:21 [error] 36#36: *147 open() "/usr/share/nginx/html/config/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /config/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:21 [error] 36#36: *148 open() "/usr/share/nginx/html/.env.staging.local" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.staging.local HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:22 [error] 36#36: *149 open() "/usr/share/nginx/html/cms/.git/config" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /cms/.git/config HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:22 [error] 36#36: *150 open() "/usr/share/nginx/html/.env.dev" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.dev HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:39:23 [error] 36#36: *151 open() "/usr/share/nginx/html/.env.local" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /.env.local HTTP/1.1", host: "116.123.93.195"
+2025/03/30 00:45:01 [error] 36#36: *154 open() "/usr/share/nginx/html/welding/WELDING_RESULTS_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDING_RESULTS_MGT HTTP/1.1", host: "116.123.93.195", referrer: "http://116.123.93.195/login/manage_login"
+2025/03/30 01:16:12 [error] 37#37: *171 open() "/usr/share/nginx/html/sitemap.xml" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /sitemap.xml HTTP/1.1", host: "116.123.93.195"
+2025/03/30 01:16:12 [error] 37#37: *172 open() "/usr/share/nginx/html/robots.txt" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /robots.txt HTTP/1.1", host: "116.123.93.195"
+2025/03/30 05:36:12 [error] 38#38: *185 "/usr/share/nginx/html/webui/index.html" is not found (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /webui/ HTTP/1.1", host: "116.123.93.195"
+2025/03/30 05:38:23 [error] 38#38: *188 "/usr/share/nginx/html/geoserver/web/index.html" is not found (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /geoserver/web/ HTTP/1.1", host: "116.123.93.195"
+2025/03/30 08:10:43 [error] 39#39: *201 open() "/usr/share/nginx/html/WuEL" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /WuEL HTTP/1.1", host: "116.123.93.195"
+2025/03/30 08:10:44 [error] 39#39: *203 open() "/usr/share/nginx/html/a" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /a HTTP/1.1", host: "116.123.93.195"
+2025/03/30 08:10:44 [error] 39#39: *204 open() "/usr/share/nginx/html/download/file.ext" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /download/file.ext HTTP/1.1", host: "116.123.93.195"
+2025/03/30 08:10:45 [error] 39#39: *205 open() "/usr/share/nginx/html/SiteLoader" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /SiteLoader HTTP/1.1", host: "116.123.93.195"
+2025/03/30 08:10:45 [error] 39#39: *206 open() "/usr/share/nginx/html/mPlayer" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /mPlayer HTTP/1.1", host: "116.123.93.195"
+2025/03/30 08:10:46 [error] 39#39: *207 client intended to send too large body: 10485761 bytes, client: 192.168.65.1, server: localhost, request: "POST / HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:14:56 [error] 40#40: *209 open() "/usr/share/nginx/html/welding/WELDING_RESULTS_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDING_RESULTS_MGT HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:32:46 [error] 40#40: *221 open() "/usr/share/nginx/html/welding/attach" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "POST /welding/attach HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:40:04 [error] 40#40: *222 open() "/usr/share/nginx/html/welding/WELDING_RESULTS_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDING_RESULTS_MGT HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:55:28 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down
+2025/03/30 09:55:28 [notice] 28#28: gracefully shutting down
+2025/03/30 09:55:28 [notice] 34#34: gracefully shutting down
+2025/03/30 09:55:28 [notice] 29#29: gracefully shutting down
+2025/03/30 09:55:28 [notice] 30#30: gracefully shutting down
+2025/03/30 09:55:28 [notice] 31#31: gracefully shutting down
+2025/03/30 09:55:28 [notice] 32#32: gracefully shutting down
+2025/03/30 09:55:28 [notice] 28#28: exiting
+2025/03/30 09:55:28 [notice] 35#35: gracefully shutting down
+2025/03/30 09:55:28 [notice] 35#35: exiting
+2025/03/30 09:55:28 [notice] 33#33: gracefully shutting down
+2025/03/30 09:55:28 [notice] 36#36: gracefully shutting down
+2025/03/30 09:55:28 [notice] 36#36: exiting
+2025/03/30 09:55:28 [notice] 37#37: gracefully shutting down
+2025/03/30 09:55:28 [notice] 38#38: gracefully shutting down
+2025/03/30 09:55:28 [notice] 39#39: gracefully shutting down
+2025/03/30 09:55:28 [notice] 40#40: gracefully shutting down
+2025/03/30 09:55:28 [notice] 41#41: gracefully shutting down
+2025/03/30 09:55:28 [notice] 42#42: gracefully shutting down
+2025/03/30 09:55:28 [notice] 34#34: exiting
+2025/03/30 09:55:28 [notice] 43#43: gracefully shutting down
+2025/03/30 09:55:28 [notice] 29#29: exiting
+2025/03/30 09:55:28 [notice] 30#30: exiting
+2025/03/30 09:55:28 [notice] 31#31: exiting
+2025/03/30 09:55:28 [notice] 32#32: exiting
+2025/03/30 09:55:28 [notice] 28#28: exit
+2025/03/30 09:55:28 [notice] 35#35: exit
+2025/03/30 09:55:28 [notice] 33#33: exiting
+2025/03/30 09:55:28 [notice] 36#36: exit
+2025/03/30 09:55:28 [notice] 37#37: exiting
+2025/03/30 09:55:28 [notice] 38#38: exiting
+2025/03/30 09:55:28 [notice] 39#39: exiting
+2025/03/30 09:55:28 [notice] 40#40: exiting
+2025/03/30 09:55:28 [notice] 41#41: exiting
+2025/03/30 09:55:28 [notice] 42#42: exiting
+2025/03/30 09:55:28 [notice] 34#34: exit
+2025/03/30 09:55:28 [notice] 43#43: exiting
+2025/03/30 09:55:28 [notice] 29#29: exit
+2025/03/30 09:55:28 [notice] 30#30: exit
+2025/03/30 09:55:28 [notice] 31#31: exit
+2025/03/30 09:55:28 [notice] 32#32: exit
+2025/03/30 09:55:28 [notice] 33#33: exit
+2025/03/30 09:55:28 [notice] 37#37: exit
+2025/03/30 09:55:28 [notice] 38#38: exit
+2025/03/30 09:55:28 [notice] 39#39: exit
+2025/03/30 09:55:28 [notice] 40#40: exit
+2025/03/30 09:55:28 [notice] 41#41: exit
+2025/03/30 09:55:28 [notice] 42#42: exit
+2025/03/30 09:55:28 [notice] 43#43: exit
+2025/03/30 09:55:28 [notice] 1#1: signal 17 (SIGCHLD) received from 32
+2025/03/30 09:55:28 [notice] 1#1: worker process 28 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 30 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 31 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 32 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 34 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 35 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 37 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 40 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 42 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/30 09:55:28 [notice] 1#1: signal 17 (SIGCHLD) received from 37
+2025/03/30 09:55:28 [notice] 1#1: signal 17 (SIGCHLD) received from 29
+2025/03/30 09:55:28 [notice] 1#1: worker process 29 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/30 09:55:28 [notice] 1#1: signal 17 (SIGCHLD) received from 39
+2025/03/30 09:55:28 [notice] 1#1: worker process 38 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 33 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 36 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 39 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 41 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: worker process 43 exited with code 0
+2025/03/30 09:55:28 [notice] 1#1: exit
+2025/03/30 09:55:34 [notice] 1#1: using the "epoll" event method
+2025/03/30 09:55:34 [notice] 1#1: nginx/1.27.4
+2025/03/30 09:55:34 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) 
+2025/03/30 09:55:34 [notice] 1#1: OS: Linux 6.10.14-linuxkit
+2025/03/30 09:55:34 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2025/03/30 09:55:34 [notice] 1#1: start worker processes
+2025/03/30 09:55:34 [notice] 1#1: start worker process 28
+2025/03/30 09:55:34 [notice] 1#1: start worker process 29
+2025/03/30 09:55:34 [notice] 1#1: start worker process 30
+2025/03/30 09:55:34 [notice] 1#1: start worker process 31
+2025/03/30 09:55:34 [notice] 1#1: start worker process 32
+2025/03/30 09:55:34 [notice] 1#1: start worker process 33
+2025/03/30 09:55:34 [notice] 1#1: start worker process 34
+2025/03/30 09:55:34 [notice] 1#1: start worker process 35
+2025/03/30 09:55:34 [notice] 1#1: start worker process 36
+2025/03/30 09:55:34 [notice] 1#1: start worker process 37
+2025/03/30 09:55:34 [notice] 1#1: start worker process 38
+2025/03/30 09:55:34 [notice] 1#1: start worker process 39
+2025/03/30 09:55:34 [notice] 1#1: start worker process 40
+2025/03/30 09:55:34 [notice] 1#1: start worker process 41
+2025/03/30 09:55:34 [notice] 1#1: start worker process 42
+2025/03/30 09:55:34 [notice] 1#1: start worker process 43
+2025/03/30 09:55:46 [error] 28#28: *1 open() "/usr/share/nginx/html/welding/WELDING_RESULTS_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDING_RESULTS_MGT HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:55:53 [error] 28#28: *1 open() "/usr/share/nginx/html/welding/WELDER_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDER_MGT HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:55:53 [error] 28#28: *1 open() "/usr/share/nginx/html/welding/WELDER_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDER_MGT HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:55:53 [error] 28#28: *1 open() "/usr/share/nginx/html/welding/WELDER_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDER_MGT HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:55:54 [error] 28#28: *1 open() "/usr/share/nginx/html/welding/WELDER_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDER_MGT HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:55:54 [error] 28#28: *1 open() "/usr/share/nginx/html/welding/WELDER_MGT" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /welding/WELDER_MGT HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:56:00 [error] 29#29: *2 open() "/usr/share/nginx/html/assets/MANAGE_LOGIN-Df77vOrp.js" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /assets/MANAGE_LOGIN-Df77vOrp.js HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:56:00 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195", referrer: "http://116.123.93.195/"
+2025/03/30 09:56:02 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195", referrer: "http://116.123.93.195/"
+2025/03/30 09:56:02 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195", referrer: "http://116.123.93.195/"
+2025/03/30 09:56:02 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195", referrer: "http://116.123.93.195/"
+2025/03/30 09:56:02 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195", referrer: "http://116.123.93.195/"
+2025/03/30 09:56:03 [error] 29#29: *2 open() "/usr/share/nginx/html/login/manage_login" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /login/manage_login HTTP/1.1", host: "116.123.93.195", referrer: "http://116.123.93.195/"
+2025/03/30 09:56:06 [error] 29#29: *2 open() "/usr/share/nginx/html/assets/MANAGE_LOGIN-Df77vOrp.js" failed (2: No such file or directory), client: 192.168.65.1, server: localhost, request: "GET /assets/MANAGE_LOGIN-Df77vOrp.js HTTP/1.1", host: "116.123.93.195"
+2025/03/30 09:58:39 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down
+2025/03/30 09:58:39 [notice] 28#28: gracefully shutting down
+2025/03/30 09:58:39 [notice] 32#32: gracefully shutting down
+2025/03/30 09:58:39 [notice] 29#29: gracefully shutting down
+2025/03/30 09:58:39 [notice] 42#42: gracefully shutting down
+2025/03/30 09:58:39 [notice] 30#30: gracefully shutting down
+2025/03/30 09:58:39 [notice] 31#31: gracefully shutting down
+2025/03/30 09:58:39 [notice] 28#28: exiting
+2025/03/30 09:58:39 [notice] 33#33: gracefully shutting down
+2025/03/30 09:58:39 [notice] 34#34: gracefully shutting down
+2025/03/30 09:58:39 [notice] 35#35: gracefully shutting down
+2025/03/30 09:58:39 [notice] 35#35: exiting
+2025/03/30 09:58:39 [notice] 36#36: gracefully shutting down
+2025/03/30 09:58:39 [notice] 37#37: gracefully shutting down
+2025/03/30 09:58:39 [notice] 32#32: exiting
+2025/03/30 09:58:39 [notice] 38#38: gracefully shutting down
+2025/03/30 09:58:39 [notice] 38#38: exiting
+2025/03/30 09:58:39 [notice] 39#39: gracefully shutting down
+2025/03/30 09:58:39 [notice] 41#41: gracefully shutting down
+2025/03/30 09:58:39 [notice] 40#40: gracefully shutting down
+2025/03/30 09:58:39 [notice] 29#29: exiting
+2025/03/30 09:58:39 [notice] 43#43: gracefully shutting down
+2025/03/30 09:58:39 [notice] 42#42: exiting
+2025/03/30 09:58:39 [notice] 30#30: exiting
+2025/03/30 09:58:39 [notice] 31#31: exiting
+2025/03/30 09:58:39 [notice] 31#31: exit
+2025/03/30 09:58:39 [notice] 28#28: exit
+2025/03/30 09:58:39 [notice] 33#33: exiting
+2025/03/30 09:58:39 [notice] 34#34: exiting
+2025/03/30 09:58:39 [notice] 35#35: exit
+2025/03/30 09:58:39 [notice] 36#36: exiting
+2025/03/30 09:58:39 [notice] 37#37: exiting
+2025/03/30 09:58:39 [notice] 32#32: exit
+2025/03/30 09:58:39 [notice] 38#38: exit
+2025/03/30 09:58:39 [notice] 39#39: exiting
+2025/03/30 09:58:39 [notice] 41#41: exiting
+2025/03/30 09:58:39 [notice] 40#40: exiting
+2025/03/30 09:58:39 [notice] 29#29: exit
+2025/03/30 09:58:39 [notice] 43#43: exiting
+2025/03/30 09:58:39 [notice] 42#42: exit
+2025/03/30 09:58:39 [notice] 30#30: exit
+2025/03/30 09:58:39 [notice] 33#33: exit
+2025/03/30 09:58:39 [notice] 34#34: exit
+2025/03/30 09:58:39 [notice] 36#36: exit
+2025/03/30 09:58:39 [notice] 37#37: exit
+2025/03/30 09:58:39 [notice] 39#39: exit
+2025/03/30 09:58:39 [notice] 41#41: exit
+2025/03/30 09:58:39 [notice] 40#40: exit
+2025/03/30 09:58:39 [notice] 43#43: exit
+2025/03/30 09:58:39 [notice] 1#1: signal 17 (SIGCHLD) received from 34
+2025/03/30 09:58:39 [notice] 1#1: worker process 34 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/30 09:58:39 [notice] 1#1: signal 17 (SIGCHLD) received from 31
+2025/03/30 09:58:39 [notice] 1#1: worker process 28 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 29 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 30 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 31 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 32 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 35 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 36 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 38 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 39 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 41 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 42 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 43 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: signal 29 (SIGIO) received
+2025/03/30 09:58:39 [notice] 1#1: signal 17 (SIGCHLD) received from 32
+2025/03/30 09:58:39 [notice] 1#1: signal 17 (SIGCHLD) received from 37
+2025/03/30 09:58:39 [notice] 1#1: worker process 33 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 37 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: worker process 40 exited with code 0
+2025/03/30 09:58:39 [notice] 1#1: exit
+2025/03/30 09:58:42 [notice] 1#1: using the "epoll" event method
+2025/03/30 09:58:42 [notice] 1#1: nginx/1.27.4
+2025/03/30 09:58:42 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) 
+2025/03/30 09:58:42 [notice] 1#1: OS: Linux 6.10.14-linuxkit
+2025/03/30 09:58:42 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2025/03/30 09:58:42 [notice] 1#1: start worker processes
+2025/03/30 09:58:42 [notice] 1#1: start worker process 28
+2025/03/30 09:58:42 [notice] 1#1: start worker process 29
+2025/03/30 09:58:42 [notice] 1#1: start worker process 30
+2025/03/30 09:58:42 [notice] 1#1: start worker process 31
+2025/03/30 09:58:42 [notice] 1#1: start worker process 32
+2025/03/30 09:58:42 [notice] 1#1: start worker process 33
+2025/03/30 09:58:42 [notice] 1#1: start worker process 34
+2025/03/30 09:58:42 [notice] 1#1: start worker process 35
+2025/03/30 09:58:42 [notice] 1#1: start worker process 36
+2025/03/30 09:58:42 [notice] 1#1: start worker process 37
+2025/03/30 09:58:42 [notice] 1#1: start worker process 38
+2025/03/30 09:58:42 [notice] 1#1: start worker process 39
+2025/03/30 09:58:42 [notice] 1#1: start worker process 40
+2025/03/30 09:58:42 [notice] 1#1: start worker process 41
+2025/03/30 09:58:42 [notice] 1#1: start worker process 42
+2025/03/30 09:58:42 [notice] 1#1: start worker process 43

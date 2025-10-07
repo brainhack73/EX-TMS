@@ -1,0 +1,31 @@
+# CORS 설정 (로컬 환경)
+cors:
+  allowed-origins: http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000
+  allowed-headers: Authorization,Content-Type,site-id
+  allowed-methods: GET,POST
+  allow-credentials: true
+  max-age: 3600
+
+spring:
+  datasource:
+    password: slpuser!2025
+    driver-class-name: org.postgresql.Driver
+    username: postgres
+    url: jdbc:postgresql://52.78.109.146:5432/postgres # 개발 DB
+    hikari:
+      schema: slp
+server:
+  port: '9090'
+minio: #변경필요
+  url: http://52.78.35.223:9000
+  #url: https://223.130.147.186:9000
+  access-key: Mj9jblEliEVaCqgF5BIY
+  secret-key: 2wBGpYlzcH7HFmHl4Xmb1Y5kon9P7G4EC4Nc09IL
+  bucket-name: slp
+
+# 로깅 설정 (컬러 출력 활성화)
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %highlight(%-5level) %cyan(%logger{36}) - %msg%n"
+  level:
+    com.api.biz.mapper: DEBUG

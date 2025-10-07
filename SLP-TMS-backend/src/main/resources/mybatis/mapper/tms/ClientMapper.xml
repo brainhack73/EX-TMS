@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.api.biz.tms.mapper.ClientMapper">
+
+  <!-- 거래처 목록 조회 -->
+  <select id="selectClients" parameterType="map" resultType="map">
+    SELECT
+      c.house_cd,
+      c.com_cd,
+      c.com_id,
+      c.clnt_id,
+      c.clnt_nm,
+      c.clnt_tp_cd,
+      c.clnt_biz_reg_no,
+      c.clnt_addr,
+      c.clnt_mngr_nm,
+      c.clnt_mngr_pno,
+      c.clnt_mngr_ema,
+      c.clnt_bank_nm,
+      c.clnt_bank_no,
+      c.clnt_sales_cd,
+      c.clnt_bill_rmk,
+      c.clnt_sts_cd,
+      c.del_yn,
+      c.frst_usr_id,
+      c.frst_rgst_dttm,
+      c.lst_chg_usr_id,
+      c.lst_chg_dttm,
+      t.tr_nm as carrier_name
+    FROM tms.ttm015d c
+    LEFT JOIN tms.ttm010m t ON c.house_cd = t.house_cd 
+      AND c.com_cd = t.com_cd 
+      AND c.com_id = t.com_id
+    WHERE c.del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND c.house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND c.com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND c.com_id = #{comId}
+    </if>
+    <if test="clntNm != null and clntNm != ''">
+      AND c.clnt_nm ILIKE '%' || #{clntNm} || '%'
+    </if>
+    <if test="clntTpCd != null and clntTpCd != ''">
+      AND c.clnt_tp_cd = #{clntTpCd}
+    </if>
+    <if test="clntStsCd != null and clntStsCd != ''">
+      AND c.clnt_sts_cd = #{clntStsCd}
+    </if>
+    ORDER BY c.frst_rgst_dttm DESC
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <!-- 거래처 상세 조회 -->
+  <select id="selectClient" parameterType="map" resultType="map">
+    SELECT
+      c.house_cd,
+      c.com_cd,
+      c.com_id,
+      c.clnt_id,
+      c.clnt_nm,
+      c.clnt_tp_cd,
+      c.clnt_biz_reg_no,
+      c.clnt_addr,
+      c.clnt_mngr_nm,
+      c.clnt_mngr_pno,
+      c.clnt_mngr_ema,
+      c.clnt_bank_nm,
+      c.clnt_bank_no,
+      c.clnt_sales_cd,
+      c.clnt_bill_rmk,
+      c.clnt_sts_cd,
+      c.del_yn,
+      c.frst_usr_id,
+      c.frst_rgst_dttm,
+      c.lst_chg_usr_id,
+      c.lst_chg_dttm,
+      t.tr_nm as carrier_name
+    FROM tms.ttm015d c
+    LEFT JOIN tms.ttm010m t ON c.house_cd = t.house_cd 
+      AND c.com_cd = t.com_cd 
+      AND c.com_id = t.com_id
+    WHERE c.house_cd = #{houseCd}
+      AND c.com_cd = #{comCd}
+      AND c.com_id = #{comId}
+      AND c.clnt_id = #{clntId}
+      AND c.del_yn = 'N'
+  </select>
+
+  <!-- 거래처 등록 -->
+  <insert id="insertClient" parameterType="map">
+    INSERT INTO tms.ttm015d (
+      house_cd, com_cd, com_id, clnt_id, clnt_nm, clnt_tp_cd,
+      clnt_biz_reg_no, clnt_addr, clnt_mngr_nm, clnt_mngr_pno,
+      clnt_mngr_ema, clnt_bank_nm, clnt_bank_no, clnt_sales_cd,
+      clnt_bill_rmk, clnt_sts_cd,
+      del_yn, frst_usr_id, frst_rgst_dttm
+    ) VALUES (
+      #{houseCd}, #{comCd}, #{comId}, #{clntId}, #{clntNm}, #{clntTpCd},
+      #{clntBizRegNo}, #{clntAddr}, #{clntMngrNm}, #{clntMngrPno},
+      #{clntMngrEma}, #{clntBankNm}, #{clntBankNo}, #{clntSalesCd},
+      #{clntBillRmk}, #{clntStsCd},
+      'N', #{frstUsrId}, CURRENT_TIMESTAMP
+    )
+  </insert>
+
+  <!-- 거래처 수정 -->
+  <update id="updateClient" parameterType="map">
+    UPDATE tms.ttm015d SET
+      clnt_nm = #{clntNm},
+      clnt_tp_cd = #{clntTpCd},
+      clnt_biz_reg_no = #{clntBizRegNo},
+      clnt_addr = #{clntAddr},
+      clnt_mngr_nm = #{clntMngrNm},
+      clnt_mngr_pno = #{clntMngrPno},
+      clnt_mngr_ema = #{clntMngrEma},
+      clnt_bank_nm = #{clntBankNm},
+      clnt_bank_no = #{clntBankNo},
+      clnt_sales_cd = #{clntSalesCd},
+      clnt_bill_rmk = #{clntBillRmk},
+      clnt_sts_cd = #{clntStsCd},
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND com_id = #{comId}
+      AND clnt_id = #{clntId}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 거래처 삭제 (논리삭제) -->
+  <update id="deleteClient" parameterType="map">
+    UPDATE tms.ttm015d SET
+      del_yn = 'Y',
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND com_id = #{comId}
+      AND clnt_id = #{clntId}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 거래처 총 개수 조회 -->
+  <select id="countClients" parameterType="map" resultType="int">
+    SELECT COUNT(*)
+    FROM tms.ttm015d
+    WHERE del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND com_id = #{comId}
+    </if>
+    <if test="clntNm != null and clntNm != ''">
+      AND clnt_nm ILIKE '%' || #{clntNm} || '%'
+    </if>
+  </select>
+
+</mapper>

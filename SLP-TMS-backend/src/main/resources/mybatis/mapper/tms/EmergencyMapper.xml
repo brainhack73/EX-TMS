@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.api.biz.tms.mapper.EmergencyMapper">
+
+  <!-- 비상상황 목록 조회 -->
+  <select id="selectEmergencies" parameterType="map" resultType="map">
+    SELECT
+      e.house_cd,
+      e.com_cd,
+      e.ordr_no,
+      e.com_id,
+      e.dsptch_no,
+      e.clnt_id,
+      e.emgncy_no,
+      e.emgncy_datetime,
+      e.emgncy_tp_cd,
+      e.emgncy_desc,
+      e.emgncy_loc,
+      e.emgncy_photo_url,
+      e.emergency_sts_c,
+      e.del_yn,
+      e.frst_usr_id,
+      e.frst_rgst_dttm,
+      e.lst_chg_usr_id,
+      e.lst_chg_dttm,
+      d.drivername as driver_name,
+      d.driverphone as driver_phone,
+      d.car_id as vehicle_id,
+      o.shpr_nm as shipper_name,
+      o.ordr_orgn_addr as origin_address,
+      o.ordr_dest_addr as destination_address
+    FROM tms.ttm028d e
+    LEFT JOIN tms.ttm021d d ON e.house_cd = d.house_cd 
+      AND e.com_cd = d.com_cd 
+      AND e.com_id = d.com_id 
+      AND e.ordr_no = d.ordr_no 
+      AND e.clnt_id = d.clnt_id 
+      AND e.dsptch_no = d.dsptch_no
+    LEFT JOIN tms.ttm020m o ON e.house_cd = o.house_cd 
+      AND e.com_cd = o.com_cd 
+      AND e.com_id = o.com_id 
+      AND e.ordr_no = o.ordr_no 
+      AND e.clnt_id = o.clnt_id
+    WHERE e.del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND e.house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND e.com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND e.com_id = #{comId}
+    </if>
+    <if test="emgncyTpCd != null and emgncyTpCd != ''">
+      AND e.emgncy_tp_cd = #{emgncyTpCd}
+    </if>
+    <if test="emergencyStsC != null and emergencyStsC != ''">
+      AND e.emergency_sts_c = #{emergencyStsC}
+    </if>
+    <if test="startDate != null and startDate != ''">
+      AND e.emgncy_datetime >= #{startDate}::timestamp
+    </if>
+    <if test="endDate != null and endDate != ''">
+      AND e.emgncy_datetime &lt;= #{endDate}::timestamp
+    </if>
+    ORDER BY e.emgncy_datetime DESC
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <!-- 비상상황 상세 조회 -->
+  <select id="selectEmergency" parameterType="map" resultType="map">
+    SELECT
+      e.house_cd,
+      e.com_cd,
+      e.ordr_no,
+      e.com_id,
+      e.dsptch_no,
+      e.clnt_id,
+      e.emgncy_no,
+      e.emgncy_datetime,
+      e.emgncy_tp_cd,
+      e.emgncy_desc,
+      e.emgncy_loc,
+      e.emgncy_photo_url,
+      e.emergency_sts_c,
+      e.del_yn,
+      e.frst_usr_id,
+      e.frst_rgst_dttm,
+      e.lst_chg_usr_id,
+      e.lst_chg_dttm,
+      d.drivername as driver_name,
+      d.driverphone as driver_phone,
+      d.car_id as vehicle_id
+    FROM tms.ttm028d e
+    LEFT JOIN tms.ttm021d d ON e.house_cd = d.house_cd 
+      AND e.com_cd = d.com_cd 
+      AND e.com_id = d.com_id 
+      AND e.ordr_no = d.ordr_no 
+      AND e.clnt_id = d.clnt_id 
+      AND e.dsptch_no = d.dsptch_no
+    WHERE e.house_cd = #{houseCd}
+      AND e.com_cd = #{comCd}
+      AND e.ordr_no = #{ordrNo}
+      AND e.com_id = #{comId}
+      AND e.dsptch_no = #{dsptchNo}
+      AND e.clnt_id = #{clntId}
+      AND e.emgncy_no = #{emgncyNo}
+      AND e.del_yn = 'N'
+  </select>
+
+  <!-- 비상상황 등록 -->
+  <insert id="insertEmergency" parameterType="map">
+    INSERT INTO tms.ttm028d (
+      house_cd, com_cd, ordr_no, com_id, dsptch_no, clnt_id, emgncy_no,
+      emgncy_datetime, emgncy_tp_cd, emgncy_desc, emgncy_loc,
+      emgncy_photo_url, emergency_sts_c,
+      del_yn, frst_usr_id, frst_rgst_dttm
+    ) VALUES (
+      #{houseCd}, #{comCd}, #{ordrNo}, #{comId}, #{dsptchNo}, #{clntId}, #{emgncyNo},
+      #{emgncyDatetime}, #{emgncyTpCd}, #{emgncyDesc}, #{emgncyLoc},
+      #{emgncyPhotoUrl}, #{emergencyStsC},
+      'N', #{frstUsrId}, CURRENT_TIMESTAMP
+    )
+  </insert>
+
+  <!-- 비상상황 수정 -->
+  <update id="updateEmergency" parameterType="map">
+    UPDATE tms.ttm028d SET
+      emgncy_datetime = #{emgncyDatetime},
+      emgncy_tp_cd = #{emgncyTpCd},
+      emgncy_desc = #{emgncyDesc},
+      emgncy_loc = #{emgncyLoc},
+      emgncy_photo_url = #{emgncyPhotoUrl},
+      emergency_sts_c = #{emergencyStsC},
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND ordr_no = #{ordrNo}
+      AND com_id = #{comId}
+      AND dsptch_no = #{dsptchNo}
+      AND clnt_id = #{clntId}
+      AND emgncy_no = #{emgncyNo}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 비상상황 삭제 (논리삭제) -->
+  <update id="deleteEmergency" parameterType="map">
+    UPDATE tms.ttm028d SET
+      del_yn = 'Y',
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND ordr_no = #{ordrNo}
+      AND com_id = #{comId}
+      AND dsptch_no = #{dsptchNo}
+      AND clnt_id = #{clntId}
+      AND emgncy_no = #{emgncyNo}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 비상상황 총 개수 조회 -->
+  <select id="countEmergencies" parameterType="map" resultType="int">
+    SELECT COUNT(*)
+    FROM tms.ttm028d
+    WHERE del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND com_id = #{comId}
+    </if>
+    <if test="emgncyTpCd != null and emgncyTpCd != ''">
+      AND emgncy_tp_cd = #{emgncyTpCd}
+    </if>
+  </select>
+
+  <!-- 운송상태 조회 -->
+  <select id="selectTransportStatus" parameterType="map" resultType="map">
+    SELECT
+      t.house_cd,
+      t.com_cd,
+      t.com_id,
+      t.ordr_no,
+      t.clnt_id,
+      t.dsptch_no,
+      t.qr_no,
+      t.기사승인여부 as driver_approval,
+      t.수령인이름 as recipient_name,
+      t.서명이미지_url as signature_image_url,
+      t.서명이미지 as signature_image,
+      t.del_yn,
+      t.frst_usr_id,
+      t.frst_rgst_dttm,
+      t.lst_chg_usr_id,
+      t.lst_chg_dttm
+    FROM tms.ttm022d t
+    WHERE t.del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND t.house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND t.com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND t.com_id = #{comId}
+    </if>
+    <if test="ordrNo != null and ordrNo != ''">
+      AND t.ordr_no = #{ordrNo}
+    </if>
+    <if test="dsptchNo != null and dsptchNo != ''">
+      AND t.dsptch_no = #{dsptchNo}
+    </if>
+    ORDER BY t.frst_rgst_dttm DESC
+  </select>
+
+</mapper>

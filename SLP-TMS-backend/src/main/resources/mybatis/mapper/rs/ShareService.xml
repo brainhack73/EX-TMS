@@ -1,0 +1,905 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ShareService">
+	<select id="getWhouseList" resultType="CHashMap">
+		SELECT /* [ShareService.query][getWhouseList][창고 공유 목록 조회][Han Seong Jin][2024-10-26] */
+			   CW.WH_ID AS "WH_ID"
+			 , CW.WH_NM AS "WH_NM"
+			 , CW.WH_ID AS "SH_ID"
+			 , CW.WH_NM AS "SH_NM"
+			 , CW.LATI_NO AS "LATI_NO"
+			 , CW.LONGI_NO AS "LONGI_NO"
+			 , AW.WHOUSE_FILE_SEQ AS "FILE_M_SEQ"
+			 , SFD.FILE_PATH AS "FILE_PATH"
+			 , SW.SH_USE_YN AS "SH_USE_YN"
+			 , FN_WHOUSE_STATE(CW.WH_ID) AS "SH_USE_YN_NM"
+			 , 'W' AS "SEARCH_TYPE"
+		  FROM CM_WHOUSE CW
+		  LEFT JOIN AD_WHOUSE AW
+		    ON CW.WH_ID = AW.WH_ID
+		  LEFT JOIN (
+				SELECT SW1.SH_NO
+					 , SW1.WH_ID
+					 , SW1.SH_USE_YN
+				  FROM SH_WHOUSE SW1
+				  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_WHOUSE GROUP BY WH_ID) SW2
+					ON SW1.SH_NO = SW2.SH_NO) SW
+			ON CW.WH_ID = SW.WH_ID
+		  LEFT JOIN (
+				SELECT MIN(FILE_D_SEQ) AS FILE_D_SEQ
+					 , FILE_M_SEQ
+				  FROM TB_SH_FILE_D
+				 WHERE DEL_YN = 'N'
+				 GROUP BY FILE_M_SEQ
+			   ) FD
+		    ON AW.WHOUSE_FILE_SEQ = FD.FILE_M_SEQ
+		  LEFT JOIN TB_SH_FILE_D SFD
+		    ON SFD.FILE_D_SEQ = FD.FILE_D_SEQ
+		 WHERE CW.DEL_YN = 'N'
+		   AND CW.USE_YN = 'Y'
+		<if test="whNm != null and !whNm.equals('')">
+		   AND CW.WH_NM = LIKE CONCAT('%', #{whNm}, '%')
+		</if>
+		<if test="whKnCd != null and !whKnCd.equals('')">
+		   AND CW.WH_KN_CD = #{whKnCd}
+		</if>
+		<if test="minShSqu != null and !minShSqu.equals('')">
+		   AND SW.SH_SQU::int4 <![CDATA[>=]]> #{minShSqu}::int4
+		</if>
+		<if test="maxShSqu != null and !maxShSqu.equals('')">
+		   AND SW.SH_SQU::int4 <![CDATA[<=]]> #{maxShSqu}::int4
+		</if>
+		<if test="shPrdCls != null and !shPrdCls.equals('')">
+		   AND SW.SH_PRD_CLS = #{shPrdCls}
+		</if>
+		<if test="minShPrd != null and !minShPrd.equals('')">
+		   AND SW.SH_PRD::int4 <![CDATA[>=]]> #{minShPrd}::int4
+		</if>
+		<if test="maxShPrd != null and !maxShPrd.equals('')">
+		   AND SW.SH_PRD::int4 <![CDATA[<=]]> #{maxShPrd}::int4
+		</if>
+		<if test="minCmPrice != null and !minCmPrice.equals('')">
+		   AND CW.CM_PRICE::int4 <![CDATA[>=]]> #{minCmPrice}::int4
+		</if>
+		<if test="maxCmPrice != null and !maxCmPrice.equals('')">
+		   AND CW.CM_PRICE::int4 <![CDATA[<=]]> #{maxCmPrice}::int4
+		</if>
+	</select>
+
+	<select id="getWhouseDetail" resultType="CHashMap">
+		SELECT /* [ShareService.query][getWhouseDetail][창고 공유 상세정보 조회][Han Seong Jin][2024-10-26] */
+			   CW.WH_ID AS "WH_ID"
+			 , CW.WH_NM AS "WH_NM"
+			 , CW.WH_ID AS "SH_ID"
+			 , CW.WH_NM AS "SH_NM"
+			 , CW.USER_ID AS "SUP_ID"
+			 , CW.TEL_NO AS "TEL_NO"
+			 , CW.SH_YN AS "SH_YN"
+			 , CW.CH_NM AS "CH_NM"
+			 , CW.MAIL_ADDR AS "MAIL_ADDR"
+			 , CW.LATI_NO AS "LATI_NO"
+			 , CW.LONGI_NO AS "LONGI_NO"
+			 , CW.AREA_NM1 AS "AREA_NM1"
+			 , CW.AREA_NM2 AS "AREA_NM2"
+			 , CW.DT_ADDR AS "DT_ADDR"
+			 , CW.DT_ADDR2 AS "DT_ADDR2"
+			 , CW.TL_FL_NUM AS "TL_FL_NUM"
+			 , CW.UD_FL_NUM AS "UD_FL_NUM"
+			 , CW.LOT_AREA AS "LOT_AREA"
+			 , CW.TL_AREA AS "TL_AREA"
+			 , CW.WH_KN_CD AS "WH_KN_CD"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'CARTEMPCD', CW.WH_KN_CD, #{s_language}) AS "WH_KN_CD_NM"
+			 , CW.CAR_ENT_CD AS "CAR_ENT_CD"
+			 , CW.CM_PRICE AS "CM_PRICE"
+			 , AW.FARM_YN AS "FARM_YN"
+			 , AW.FISH_YN AS "FISH_YN"
+			 , AW.MEAT_YN AS "MEAT_YN"
+			 , AW.FOOD_YN AS "FOOD_YN"
+			 , AW.FASHION_YN AS "FASHION_YN"
+			 , AW.MACH_YN AS "MACH_YN"
+			 , AW.MEDI_YN AS "MEDI_YN"
+			 , AW.FURN_YN AS "FURN_YN"
+			 , AW.ELEC_YN AS "ELEC_YN"
+			 , AW.METAL_YN AS "METAL_YN"
+			 , AW.ETC_YN AS "ETC_YN"
+			 , AW.ISO_YN AS "ISO_YN"
+			 , AW.AEO_YN AS "AEO_YN"
+			 , AW.KGSP_YN AS "KGSP_YN"
+			 , AW.TAPA_YN AS "TAPA_YN"
+			 , AW.LOGI_YN AS "LOGI_YN"
+			 , AW.FIRE_INSU_YN AS "FIRE_INSU_YN"
+			 , AW.SALE_INSU_YN AS "SALE_INSU_YN"
+			 , AW.DOCK_YN AS "DOCK_YN"
+			 , AW.CANOPY_YN AS "CANOPY_YN"
+			 , AW.CARGO_YN AS "CARGO_YN"
+			 , AW.PLAT_YN AS "PLAT_YN"
+			 , AW.AUTO_YN AS "AUTO_YN"
+			 , AW.RACK_YN AS "RACK_YN"
+			 , AW.VERTICAL_YN AS "VERTICAL_YN"
+			 , AW.MEMO AS "MEMO"
+			 , AW.WHOUSE_FILE_SEQ AS "FILE_M_SEQ"
+			 , SW.SH_NO AS "SH_NO"
+			 , TO_CHAR(SW.SH_DT, 'YYYY-MM-DD') AS "SH_DT"
+			 , SW.SH_FLR AS "SH_FLR"
+			 , SW.SH_SQU AS "SH_SQU"
+			 , SW.SH_PRD AS "SH_PRD"
+			 , SW.SH_PRC AS "SH_PRC"
+			 , SW.SH_USE_YN AS "SH_USE_YN"
+			 , FN_WHOUSE_STATE(CW.WH_ID) AS "SH_USE_YN_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'SHPRDCLS', SW.SH_PRD_CLS, #{s_language}) AS "SH_PRD_CLS_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'SHLKCLS', SW.SH_LK_CLS, #{s_language}) AS "SH_LK_CLS_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'SHRNGCLS', SW.SH_RNG_CLS, #{s_language}) AS "SH_RNG_CLS_NM"
+			 , 'W' AS "MAT_CD"
+		  FROM CM_WHOUSE CW
+		  LEFT JOIN AD_WHOUSE AW
+		    ON CW.WH_ID = AW.WH_ID
+		  LEFT JOIN (
+				SELECT SW1.SH_NO
+					 , SW1.SH_DT
+					 , SW1.USER_ID
+					 , SW1.WH_ID
+					 , SW1.SH_RNG_CLS
+					 , SW1.SH_FLR
+					 , SW1.SH_SQU
+					 , SW1.SH_LK_CLS
+					 , SW1.SH_PRD_CLS
+					 , SW1.SH_PRD
+					 , SW1.SH_PRC
+					 , SW1.SH_USE_YN
+				  FROM SH_WHOUSE SW1
+				  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_WHOUSE GROUP BY WH_ID) SW2
+					ON SW1.SH_NO = SW2.SH_NO) SW
+			ON CW.WH_ID = SW.WH_ID
+		 WHERE CW.WH_ID = #{shId}
+	</select>
+	
+	<select id="getCarList" resultType="CHashMap">
+		SELECT /* [ShareService.query][getCarList][차량 공유 목록 조회][Han Seong Jin][2024-10-26] */
+			   CC.CAR_ID AS "CAR_ID"
+			 , CC.CAR_FULL_NO AS "CAR_FULL_NO"
+			 , CC.CAR_ID AS "SH_ID"
+			 , CC.CAR_FULL_NO AS "SH_NM"
+			 , CC.LATI_NO AS "LATI_NO"
+			 , CC.LONGI_NO AS "LONGI_NO"
+			 , AC.CAR_FILE_SEQ AS "FILE_M_SEQ"
+			 , AC.CAR_CARD_FILE_SEQ AS "FILE_M_SEQ2"
+			 , SFD.FILE_PATH AS "FILE_PATH"
+			 , SC.SH_USE_YN AS "SH_USE_YN"
+			 , FN_CAR_STATE(CC.CAR_ID) AS "SH_USE_YN_NM"
+			 , 'C' AS "SEARCH_TYPE"
+		  FROM CM_CAR CC
+		  LEFT JOIN AD_CAR AC
+		    ON CC.CAR_ID = AC.CAR_ID
+		  LEFT JOIN (
+				SELECT SC1.SH_NO
+					 , SC1.CAR_ID
+					 , SC1.SH_USE_YN
+				  FROM SH_CAR SC1
+				  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_CAR GROUP BY CAR_ID) SC2
+					ON SC1.SH_NO = SC2.SH_NO) SC
+		    ON CC.CAR_ID = SC.CAR_ID
+		  LEFT JOIN (
+				SELECT MIN(FILE_D_SEQ) AS FILE_D_SEQ
+					 , FILE_M_SEQ
+				  FROM TB_SH_FILE_D
+				 WHERE DEL_YN = 'N'
+				 GROUP BY FILE_M_SEQ
+			   ) FD
+		    ON AC.CAR_FILE_SEQ = FD.FILE_M_SEQ
+		  LEFT JOIN TB_SH_FILE_D SFD
+		    ON SFD.FILE_D_SEQ = FD.FILE_D_SEQ
+		 WHERE CC.DEL_YN = 'N'
+		   AND CC.USE_YN = 'Y'
+		 <if test="carClsCd != null and !carClsCd.equals('')">
+		   AND CC.CAR_CLS_CD = #{carClsCd}
+		 </if>
+		 <if test="carOprCd != null and !carOprCd.equals('')">
+		   AND CC.CAR_OPR_CD = #{carOprCd}
+		 </if>
+		 <if test="carModCd != null and !carModCd.equals('')">
+		   AND CC.CAR_MOD_CD = #{carModCd}
+		 </if>
+		 <if test="carTempCd != null and !carTempCd.equals('')">
+		   AND CC.CAR_TEMP_CD = #{carTempCd}
+		 </if>
+		 <if test="minCarLodWgt != null and !minCarLodWgt.equals('')">
+		   AND CC.CAR_LOD_WGT::int4 <![CDATA[>=]]> #{minCarLodWgt}::int4
+		 </if>
+		 <if test="maxCarLodWgt != null and !maxCarLodWgt.equals('')">
+		   AND CC.CAR_LOD_WGT::int4 <![CDATA[<=]]> #{maxCarLodWgt}::int4
+		 </if>
+		 <if test="shPrdCls != null and !shPrdCls.equals('')">
+		   AND SC.SH_PRD_CLS = #{shPrdCls}
+		 </if>
+		 <if test="minShPrd != null and !minShPrd.equals('')">
+		   AND SC.SH_PRD::int4 <![CDATA[>=]]> #{minShPrd}::int4
+		 </if>
+		 <if test="maxShPrd != null and !maxShPrd.equals('')">
+		   AND SC.SH_PRD::int4 <![CDATA[<=]]> #{maxShPrd}::int4
+		 </if>
+		 <if test="minCmPrice != null and !minCmPrice.equals('')">
+		   AND CC.CM_PRICE::int4 <![CDATA[>=]]> #{minCmPrice}::int4
+		 </if>
+		 <if test="maxCmPrice != null and !maxCmPrice.equals('')">
+		   AND CC.CM_PRICE::int4 <![CDATA[<=]]> #{maxCmPrice}::int4
+		 </if>
+	</select>
+
+	<select id="getCarDetail" resultType="CHashMap">
+		SELECT /* [ShareService.query][getCarDetail][차량 공유 상세정보 조회][Han Seong Jin][2024-10-26] */
+			   CC.USER_ID AS "USER_ID"
+			 , CC.CAR_ID AS "CAR_ID"
+			 , CC.CAR_ID AS "SH_ID"
+			 , CC.CAR_FULL_NO AS "SH_NM"
+			 , CC.USER_ID AS "SUP_ID"
+			 , CC.CAR_FULL_NO AS "CAR_FULL_NO"
+			 , CC.CAR_CP_NM AS "CAR_CP_NM"
+			 , CC.DRIVER_NM AS "DRIVER_NM"
+			 , CC.CAR_LOD_CBM AS "CAR_LOD_CBM"
+			 , CC.CAR_LOD_WGT AS "CAR_LOD_WGT"
+			 , CC.CAR_LOD_WDT AS "CAR_LOD_WDT"
+			 , CC.CAR_LOD_LEN AS "CAR_LOD_LEN"
+			 , CC.CAR_LOD_HGT AS "CAR_LOD_HGT"
+			 , CC.CAR_INSR_YN AS "CAR_INSR_YN"
+			 , CC.CAR_INSR_DT AS "CAR_INSR_DT"
+			 , CC.CAR_LOD_INSR_YN AS "CAR_LOD_INSR_YN"
+			 , CC.CM_PRICE AS "CM_PRICE"
+			 , CC.DT_ADDR AS "DT_ADDR"
+			 , CC.DT_ADDR2 AS "DT_ADDR2"
+			 , CC.LONGI_NO AS "LONGI_NO"
+			 , CC.LATI_NO AS "LATI_NO"
+			 , CC.TEL_NO AS "TEL_NO"
+			 , MC.CAR_TYPE AS "CAR_TYPE_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'CARTEMPCD', CC.CAR_CLS_CD, #{s_language}) AS "CAR_CLS_CD_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'CARTEMPCD', CC.CAR_OPR_CD, #{s_language}) AS "CAR_OPR_CD_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'CARTEMPCD', CC.CAR_TEMP_CD, #{s_language}) AS "CAR_TEMP_CD_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'CARTEMPCD', CC.CAR_MOD_CD, #{s_language}) AS "CAR_MOD_CD_NM"
+			 , AC.PASS_YN AS "PASS_YN"
+			 , AC.DIVI_YN AS "DIVI_YN"
+			 , AC.GERA_YN AS "GERA_YN"
+			 , AC.AIR_YN AS "AIR_YN"
+			 , TO_CHAR(AC.CAR_RELE_DT, 'YYYY-MM-DD') AS "CAR_RELE_DT"
+			 , AC.CAR_YEAR AS "CAR_YEAR"
+			 , AC.CAR_TEMP_YN AS "CAR_TEMP_YN"
+			 , AC.CAR_GPS_YN AS "CAR_GPS_YN"
+			 , SC.SH_NO AS "SH_NO"
+			 , TO_CHAR(SC.SH_DT, 'YYYY-MM-DD') AS "SH_DT"
+			 , SC.SH_PRD AS "SH_PRD"
+			 , SC.SH_SQU AS "SH_SQU"
+			 , SC.SH_LK_CLS AS "SH_LK_CLS"
+			 , SC.SH_PRC AS "SH_PRC"
+			 , SC.SH_USE_YN AS "SH_USE_YN"
+			 , FN_CAR_STATE(CC.CAR_ID) AS "SH_USE_YN_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'SHPRDCLS', SC.SH_PRD_CLS, #{s_language}) AS "SH_PRD_CLS_NM"
+			 , 'C' AS "MAT_CD"
+		  FROM CM_CAR CC
+		  LEFT JOIN AD_CAR AC
+		    ON CC.CAR_ID = AC.CAR_ID
+		  LEFT JOIN (
+				SELECT SC1.SH_NO
+					 , SC1.SH_DT
+					 , SC1.USER_ID
+					 , SC1.CAR_ID
+					 , SC1.SH_PRD_CLS
+					 , SC1.SH_PRD
+					 , SC1.SH_SQU
+					 , SC1.SH_LK_CLS
+					 , SC1.SH_PRC
+					 , SC1.SH_USE_YN
+				  FROM SH_CAR SC1
+				  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_CAR GROUP BY CAR_ID) SC2
+					ON SC1.SH_NO = SC2.SH_NO) SC
+			ON CC.CAR_ID = SC.CAR_ID
+		  LEFT JOIN MD_CAR MC
+		    ON CC.CAR_TYPE = MC.OID::VARCHAR
+		 WHERE CC.CAR_ID = #{shId}
+	</select>
+	
+	<select id="getManpwList" resultType="CHashMap">
+		SELECT /* [ShareService.query][getManpwList][인력 공류 목록 조회][Han Seong Jin][2024-10-31] */
+			   CM.MANPW_NO AS "MANPW_NO"
+			 , CM.MANPW_NM AS "MANPW_NM"
+			 , CM.MANPW_NO AS "SH_ID"
+			 , CM.MANPW_NM AS "SH_NM"
+			 , CM.LATI_NO AS "LATI_NO"
+			 , CM.LONGI_NO AS "LONGI_NO"
+			 , AM.MANPW_FILE_SEQ AS "FILE_M_SEQ"
+			 , AM.MANPW_LICN_FILE_SEQ AS "FILE_M_SEQ2"
+			 , SFD.FILE_PATH AS "FILE_PATH"
+			 , SM.SH_USE_YN AS "SH_USE_YN"
+			 , FN_MANPW_STATE(CM.MANPW_NO) AS "SH_USE_YN_NM"
+			 , 'M' AS "SEARCH_TYPE"
+		  FROM CM_MANPW CM
+		  LEFT JOIN AD_MANPW AM
+		    ON CM.MANPW_NO = AM.MANPW_NO
+		  LEFT JOIN (
+				SELECT SM1.SH_NO
+					 , SM1.MANPW_NO
+					 , SM1.SH_USE_YN
+				  FROM SH_MANPW SM1
+				  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_MANPW GROUP BY MANPW_NO) SM2
+					ON SM1.SH_NO = SM2.SH_NO) SM
+			ON CM.MANPW_NO = SM.MANPW_NO
+		  LEFT JOIN (
+				SELECT MIN(FILE_D_SEQ) AS FILE_D_SEQ
+					 , FILE_M_SEQ
+				  FROM TB_SH_FILE_D
+				 WHERE DEL_YN = 'N'
+				 GROUP BY FILE_M_SEQ
+			   ) FD
+		    ON AM.MANPW_FILE_SEQ = FD.FILE_M_SEQ
+		  LEFT JOIN TB_SH_FILE_D SFD
+		    ON SFD.FILE_D_SEQ = FD.FILE_D_SEQ
+		 WHERE CM.DEL_YN = 'N'
+		   AND CM.USE_YN = 'Y'
+		 <if test="wrkCd != null and !wrkCd.equals('')">
+		   AND CM.WRK_CD = #{wrkCd}
+		 </if>
+		 <if test="wrkTyp != null and !wrkTyp.equals('')">
+		   AND CM.WRK_TYP = #{wrkTyp}
+		 </if>
+		 <if test="wrkGrp != null and !wrkGrp.equals('')">
+		   AND CM.WRK_GRP = #{wrkGrp}
+		 </if>
+		 <if test="shPrdCls != null and !shPrdCls.equals('')">
+		   AND SM.SH_PRD_CLS = #{shPrdCls}
+		 </if>
+		 <if test="minShPrd != null and !minShPrd.equals('')">
+		   AND SM.SH_PRD::int4 <![CDATA[>=]]> #{minShPrd}::int4
+		 </if>
+		 <if test="maxShPrd != null and !maxShPrd.equals('')">
+		   AND SM.SH_PRD::int4 <![CDATA[<=]]> #{maxShPrd}::int4
+		 </if>
+		 <if test="minCmPrice != null and !minCmPrice.equals('')">
+		   AND CM.CM_PRICE::int4 <![CDATA[>=]]> #{minCmPrice}::int4
+		 </if>
+		 <if test="maxCmPrice != null and !maxCmPrice.equals('')">
+		   AND CM.CM_PRICE::int4 <![CDATA[<=]]> #{maxCmPrice}::int4
+		 </if>
+	</select>
+
+	<select id="getManpwDetail" resultType="CHashMap">
+		SELECT /* [ManpwService.query][getManpwDetail][인력 상세정보 조회][Han Seong Jin][2024-10-20] */
+			   CM.USER_ID AS "USER_ID"
+			 , CM.USER_ID AS "SUP_ID"
+			 , CM.MANPW_NO AS "SH_ID"
+			 , CM.MANPW_NM AS "SH_NM"
+			 , CM.MANPW_NO AS "MANPW_NO"
+			 , CM.MANPW_NM AS "MANPW_NM"
+			 , CM.CP_CD AS "CP_CD"
+			 , CM.WRK_TIME1 AS "WRK_TIME1"
+			 , CM.WRK_TIME2 AS "WRK_TIME2"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'WRKCD', CM.WRK_CD, #{s_language}) AS "WRK_CD_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'WRKTYP', CM.WRK_TYP, #{s_language}) AS "WRK_TYP_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'WRKGRP', CM.WRK_GRP, #{s_language}) AS "WRK_GRP_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'WRKGRP1', AM.WRK_GRP1, #{s_language}) AS "WRK_GRP1_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'WRKGRP2', AM.WRK_GRP2, #{s_language}) AS "WRK_GRP2_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'WRKAREA', CM.WRK_AREA, #{s_language}) AS "WRK_AREA_NM"
+			 , CM.NGT_YN AS "NGT_YN"
+			 , CM.LICN_YN AS "LICN_YN"
+			 , CM.WRK_REQ_MON AS "WRK_REQ_MON"
+			 , CM.CM_PRICE AS "CM_PRICE"
+			 , CM.AREA_NM1 AS "AREA_NM1"
+			 , CM.AREA_NM2 AS "AREA_NM2"
+			 , CM.DT_ADDR AS "DT_ADDR"
+			 , CM.DT_ADDR2 AS "DT_ADDR2"
+			 , CM.LONGI_NO AS "LONGI_NO"
+			 , CM.LATI_NO AS "LATI_NO"
+			 , CM.TEL_NO AS "TEL_NO"
+			 , AM.MANPW_FILE_SEQ AS "MANPW_FILE_SEQ"
+			 , AM.MANPW_LICN_FILE_SEQ AS "MANPW_LICN_FILE_SEQ"
+			 , TO_CHAR(SM.SH_DT, 'YYYY-MM-DD') AS "SH_DT"
+			 , SM.SH_NO AS "SH_NO"
+			 , SM.SH_PRD_CLS AS "SH_PRD_CLS"
+			 , SM.SH_PRD AS "SH_PRD"
+			 , SM.SH_PRC_STD AS "SH_PRC_STD"
+			 , SM.SH_PRC AS "SH_PRC"
+			 , SM.SH_USE_YN AS "SH_USE_YN"
+			 , FN_MANPW_STATE(CM.MANPW_NO) AS "SH_USE_YN_NM"
+			 , FN_COMM_CODE_NM(#{s_companyCd}, 'SHPRDCLS', SM.SH_PRD_CLS, #{s_language}) AS "SH_PRD_CLS_NM"
+			 , 'M' AS "MAT_CD"
+		  FROM CM_MANPW CM
+		  LEFT JOIN AD_MANPW AM
+		    ON CM.MANPW_NO = AM.MANPW_NO
+		  LEFT JOIN (
+				SELECT SM1.SH_NO
+					 , SM1.SH_DT
+					 , SM1.USER_ID
+					 , SM1.MANPW_NO
+					 , SM1.SH_PRD_CLS
+					 , SM1.SH_PRD
+					 , SM1.SH_PRC_STD
+					 , SM1.SH_PRC
+					 , SM1.SH_USE_YN
+				  FROM SH_MANPW SM1
+				  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_MANPW GROUP BY MANPW_NO) SM2
+					ON SM1.SH_NO = SM2.SH_NO) SM
+			ON CM.MANPW_NO = SM.MANPW_NO
+		 WHERE CM.MANPW_NO = #{shId}
+		   AND CM.DEL_YN = 'N'
+	</select>
+	
+	<select id="getEquipList" resultType="CHashMap">
+		<choose>
+			<when test='equipCd != null and equipCd.equals("F")'>
+				SELECT /* [ShareService.query][getEquipList][지게차 공유 목록 조회][Han Seong Jin][2024-10-26] */
+					   CF.EQUIP_ID AS "EQUIP_ID"
+					 , CF.EQUIP_CD AS "EQUIP_CD"
+					 , CF.EQUIP_NM AS "EQUIP_NM"
+					 , CF.EQUIP_ID AS "SH_ID"
+					 , CF.EQUIP_NM AS "SH_NM"
+					 , CF.LATI_NO AS "LATI_NO"
+					 , CF.LONGI_NO AS "LONGI_NO"
+					 , AE.EQUIP_FILE_SEQ AS "FILE_M_SEQ"
+					 , SFD.FILE_PATH AS "FILE_PATH"
+					 , SE.SH_USE_YN AS "SH_USE_YN"
+					 , FN_EQUIP_STATE(CF.EQUIP_ID) AS "SH_USE_YN_NM"
+					 , CF.EQUIP_CD AS "SEARCH_TYPE"
+				  FROM CM_FKLIFT CF
+				  LEFT JOIN AD_EQUIP AE
+				    ON CF.EQUIP_ID = AE.EQUIP_ID
+				  LEFT JOIN (
+						SELECT SE1.SH_NO
+							 , SE1.EQUIP_ID
+							 , SE1.SH_USE_YN
+						  FROM SH_EQUIP SE1
+						  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_EQUIP GROUP BY EQUIP_ID) SE2
+							ON SE1.SH_NO = SE2.SH_NO) SE
+				    ON CF.EQUIP_ID = SE.EQUIP_ID
+				  LEFT JOIN (
+						SELECT MIN(FILE_D_SEQ) AS FILE_D_SEQ
+							 , FILE_M_SEQ
+						  FROM TB_SH_FILE_D
+						 WHERE DEL_YN = 'N'
+						 GROUP BY FILE_M_SEQ
+					   ) FD
+				    ON AE.EQUIP_FILE_SEQ = FD.FILE_M_SEQ
+				  LEFT JOIN TB_SH_FILE_D SFD
+				    ON SFD.FILE_D_SEQ = FD.FILE_D_SEQ
+				 WHERE CF.DEL_YN = 'N'
+				   AND CF.USE_YN = 'Y'
+				 <if test="equipNm != null and !equipNm.equals('')">
+				   AND CF.EQUIP_NM LIKE CONCAT('%', #{equipNm}, '%')
+				 </if>
+				 <if test="fkliftCd != null and !fkliftCd.equals('')">
+				   AND CF.FKLIFT_CD = #{fkliftCd}
+				 </if>
+				 <if test="fkliftMst != null and !fkliftMst.equals('')">
+				   AND CF.FKLIFT_MST = #{fkliftMst}
+				 </if>
+				 <if test="minFkliftWgt != null and !minFkliftWgt.equals('')">
+				   AND CF.FKLIFT_WGT::int4 <![CDATA[>=]]> #{minFkliftWgt}::int4
+				 </if>
+				 <if test="maxFkliftWgt != null and !maxFkliftWgt.equals('')">
+				   AND CF.FKLIFT_WGT::int4 <![CDATA[<=]]> #{maxFkliftWgt}::int4
+				 </if>
+				 <if test="shPrdCls != null and !shPrdCls.equals('')">
+				   AND SE.SH_PRD_CLS = #{shPrdCls}
+				 </if>
+				 <if test="minShPrd != null and !minShPrd.equals('')">
+				   AND SE.SH_PRD::int4 <![CDATA[>=]]> #{minShPrd}::int4
+				 </if>
+				 <if test="maxShPrd != null and !maxShPrd.equals('')">
+				   AND SE.SH_PRD::int4 <![CDATA[<=]]> #{maxShPrd}::int4
+				 </if>
+				 <if test="minCmPrice != null and !minCmPrice.equals('')">
+				   AND CF.CM_PRICE::int4 <![CDATA[>=]]> #{minCmPrice}::int4
+				 </if>
+				 <if test="maxCmPrice != null and !maxCmPrice.equals('')">
+				   AND CF.CM_PRICE::int4 <![CDATA[<=]]> #{maxCmPrice}::int4
+				 </if>
+			</when>
+			<when test='equipCd != null and equipCd.equals("K")'>
+				SELECT /* [ShareService.query][getEquipList][대차 공유 목록 조회][Han Seong Jin][2024-10-26] */
+					   CK.USER_ID AS "USER_ID"
+					 , CK.EQUIP_ID AS "EQUIP_ID"
+					 , CK.EQUIP_CD AS "EQUIP_CD"
+					 , CK.EQUIP_NM AS "EQUIP_NM"
+					 , CK.EQUIP_ID AS "SH_ID"
+					 , CK.EQUIP_NM AS "SH_NM"
+					 , CK.LATI_NO AS "LATI_NO"
+					 , CK.LONGI_NO AS "LONGI_NO"
+					 , AE.EQUIP_FILE_SEQ AS "FILE_M_SEQ"
+					 , SFD.FILE_PATH AS "FILE_PATH"
+					 , SE.SH_USE_YN AS "SH_USE_YN"
+					 , FN_EQUIP_STATE(CK.EQUIP_ID) AS "SH_USE_YN_NM"
+					 , CK.EQUIP_CD AS "SEARCH_TYPE"
+				  FROM CM_KART CK
+				  LEFT JOIN AD_EQUIP AE
+				    ON CK.EQUIP_ID = AE.EQUIP_ID
+				  LEFT JOIN (
+						SELECT SE1.SH_NO
+							 , SE1.EQUIP_ID
+							 , SE1.SH_USE_YN
+						  FROM SH_EQUIP SE1
+						  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_EQUIP GROUP BY EQUIP_ID) SE2
+							ON SE1.SH_NO = SE2.SH_NO) SE
+				    ON CK.EQUIP_ID = SE.EQUIP_ID
+				  LEFT JOIN (
+						SELECT MIN(FILE_D_SEQ) AS FILE_D_SEQ
+							 , FILE_M_SEQ
+						  FROM TB_SH_FILE_D
+						 WHERE DEL_YN = 'N'
+						 GROUP BY FILE_M_SEQ
+					   ) FD
+				    ON AE.EQUIP_FILE_SEQ = FD.FILE_M_SEQ
+				  LEFT JOIN TB_SH_FILE_D SFD
+				    ON SFD.FILE_D_SEQ = FD.FILE_D_SEQ
+				 WHERE CK.DEL_YN = 'N'
+				   AND CK.USE_YN = 'Y'
+				 <if test="equipNm != null and !equipNm.equals('')">
+				   AND CK.EQUIP_NM = LIKE CONCAT('%', #{equipNm}, '%')
+				 </if>
+				 <if test="kartCd != null and !kartCd.equals('')">
+				   AND CK.KART_CD = #{kartCd}
+				 </if>
+				 <if test="kartTyp != null and !kartTyp.equals('')">
+				   AND CK.KART_TYP = #{kartTyp}
+				 </if>
+				 <if test="minKartWgt != null and !minKartWgt.equals('')">
+				   AND CK.KART_WGT::int4 <![CDATA[>=]]> #{minKartWgt}::int4
+				 </if>
+				 <if test="maxKartWgt != null and !maxKartWgt.equals('')">
+				   AND CK.KART_WGT::int4 <![CDATA[<=]]> #{maxKartWgt}::int4
+				 </if>
+				 <if test="shPrdCls != null and !shPrdCls.equals('')">
+				   AND SE.SH_PRD_CLS = #{shPrdCls}
+				 </if>
+				 <if test="minShPrd != null and !minShPrd.equals('')">
+				   AND SE.SH_PRD::int4 <![CDATA[>=]]> #{minShPrd}::int4
+				 </if>
+				 <if test="maxShPrd != null and !maxShPrd.equals('')">
+				   AND SE.SH_PRD::int4 <![CDATA[<=]]> #{maxShPrd}::int4
+				 </if>
+				 <if test="minCmPrice != null and !minCmPrice.equals('')">
+				   AND CK.CM_PRICE::int4 <![CDATA[>=]]> #{minCmPrice}::int4
+				 </if>
+				 <if test="maxCmPrice != null and !maxCmPrice.equals('')">
+				   AND CK.CM_PRICE::int4 <![CDATA[<=]]> #{maxCmPrice}::int4
+				 </if>
+			</when>
+			<when test='equipCd != null and equipCd.equals("P")'>
+				SELECT /* [ShareService.query][getEquipList][파렛트 공유 목록 조회][Han Seong Jin][2024-10-26] */
+					   CP.EQUIP_ID AS "EQUIP_ID"
+					 , CP.EQUIP_CD AS "EQUIP_CD"
+					 , CP.EQUIP_NM AS "EQUIP_NM"
+					 , CP.EQUIP_ID AS "SH_ID"
+					 , CP.EQUIP_NM AS "SH_NM"
+					 , CP.LATI_NO AS "LATI_NO"
+					 , CP.LONGI_NO AS "LONGI_NO"
+					 , AE.EQUIP_FILE_SEQ AS "FILE_M_SEQ"
+					 , SFD.FILE_PATH AS "FILE_PATH"
+					 , SE.SH_USE_YN AS "SH_USE_YN"
+					 , FN_EQUIP_STATE(CP.EQUIP_ID) AS "SH_USE_YN_NM"
+					 , CP.EQUIP_CD AS "SEARCH_TYPE"
+				  FROM CM_PLT CP
+				  LEFT JOIN AD_EQUIP AE
+				    ON CP.EQUIP_ID = AE.EQUIP_ID
+				  LEFT JOIN (
+						SELECT SE1.SH_NO
+							 , SE1.EQUIP_ID
+							 , SE1.SH_USE_YN
+						  FROM SH_EQUIP SE1
+						  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_EQUIP GROUP BY EQUIP_ID) SE2
+							ON SE1.SH_NO = SE2.SH_NO) SE
+				    ON CP.EQUIP_ID = SE.EQUIP_ID
+				  LEFT JOIN (
+						SELECT MIN(FILE_D_SEQ) AS FILE_D_SEQ
+							 , FILE_M_SEQ
+						  FROM TB_SH_FILE_D
+						 WHERE DEL_YN = 'N'
+						 GROUP BY FILE_M_SEQ
+					   ) FD
+				    ON AE.EQUIP_FILE_SEQ = FD.FILE_M_SEQ
+				  LEFT JOIN TB_SH_FILE_D SFD
+				    ON SFD.FILE_D_SEQ = FD.FILE_D_SEQ
+				 WHERE CP.DEL_YN = 'N'
+				   AND CP.USE_YN = 'Y'
+				 <if test="equipNm != null and !equipNm.equals('')">
+				   AND CP.EQUIP_NM = LIKE CONCAT('%', #{equipNm}, '%')
+				 </if>
+				 <if test="pltCd != null and !pltCd.equals('')">
+				   AND CP.PLT_CD = #{pltCd}
+				 </if>
+				 <if test="pltTypCd != null and !pltTypCd.equals('')">
+				   AND CP.PLT_TYP_CD = #{pltTypCd}
+				 </if>
+				 <if test="pltStd != null and !pltStd.equals('')">
+				   AND CP.PLT_STD = #{pltStd}
+				 </if>
+				 <if test="minPltWgt != null and !minPltWgt.equals('')">
+				   AND CP.PLT_WGT::int4 <![CDATA[>=]]> #{minPltWgt}::int4
+				 </if>
+				 <if test="maxPltWgt != null and !maxPltWgt.equals('')">
+				   AND CP.PLT_WGT::int4 <![CDATA[<=]]> #{maxPltWgt}::int4
+				 </if>
+				 <if test="shPrdCls != null and !shPrdCls.equals('')">
+				   AND SE.SH_PRD_CLS = #{shPrdCls}
+				 </if>
+				 <if test="minShPrd != null and !minShPrd.equals('')">
+				   AND SE.SH_PRD::int4 <![CDATA[>=]]> #{minShPrd}::int4
+				 </if>
+				 <if test="maxShPrd != null and !maxShPrd.equals('')">
+				   AND SE.SH_PRD::int4 <![CDATA[<=]]> #{maxShPrd}::int4
+				 </if>
+				 <if test="minCmPrice != null and !minCmPrice.equals('')">
+				   AND CP.CM_PRICE::int4 <![CDATA[>=]]> #{minCmPrice}::int4
+				 </if>
+				 <if test="maxCmPrice != null and !maxCmPrice.equals('')">
+				   AND CP.CM_PRICE::int4 <![CDATA[<=]]> #{maxCmPrice}::int4
+				 </if>
+			</when>
+		</choose>
+	</select>
+
+	<select id="getEquipDetail" resultType="CHashMap">
+		/* [ShareService.query][getEquipDetail][기자재 공유 상세 조회][Han Seong Jin][2024-10-26] */
+		<choose>
+			<when test='equipCd != null and equipCd.equals("F")'>
+				SELECT CF.EQUIP_ID AS "EQUIP_ID"
+					 , CF.EQUIP_CD AS "EQUIP_CD"
+					 , CF.EQUIP_NM AS "EQUIP_NM"
+					 , CF.EQUIP_ID AS "SH_ID"
+					 , CF.EQUIP_NM AS "SH_NM"
+			 		 , CF.USER_ID AS "SUP_ID"
+					 , CF.CP_CD AS "CP_CD"
+					 , CF.FKLIFT_WGT AS "FKLIFT_WGT"
+					 , CF.FKLIFT_HGT AS "FKLIFT_HGT"
+					 , CF.MAKE_YEAR AS "MAKE_YEAR"
+					 , CF.MAKE_CP_NM AS "MAKE_CP_NM"
+					 , CF.FKLIFT_MODEL AS "FKLIFT_MODEL"
+					 , CF.CM_PRICE AS "CM_PRICE"
+					 , CF.DT_ADDR AS "DT_ADDR"
+					 , CF.DT_ADDR2 AS "DT_ADDR2"
+					 , CF.LONGI_NO AS "LONGI_NO"
+					 , CF.LATI_NO AS "LATI_NO"
+					 , CF.TEL_NO AS "TEL_NO"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'FKLIFTCD', CF.FKLIFT_CD, #{s_language}) AS "FKLIFT_CD_NM"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'FKLIFTMST', CF.FKLIFT_MST, #{s_language}) AS "FKLIFT_MST_NM"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'CHGRYN', CF.FKLIFT_CD, #{s_language}) AS "CHGR_YN_NM"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'DRIVERYN', CF.FKLIFT_CD, #{s_language}) AS "DRIVER_YN_NM"
+					 , AE.EQUIP_FILE_SEQ AS "FILE_M_SEQ"
+					 , SE.SH_NO AS "SH_NO"
+					 , TO_CHAR(SE.SH_DT, 'YYYY-MM-DD') AS "SH_DT"
+					 , SE.SH_PRD AS "SH_PRD"
+					 , SE.SH_SQU AS "SH_SQU"
+					 , SE.SH_LK_CLS AS "SH_LK_CLS"
+					 , SE.SH_PRC AS "SH_PRC"
+					 , SE.SH_QTY AS "SH_QTY"
+					 , SE.SH_USE_YN AS "SH_USE_YN"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'SHPRDCLS', SE.SH_PRD_CLS, #{s_language}) AS "SH_PRD_CLS_NM"
+					 , FN_EQUIP_STATE(CF.EQUIP_ID) AS "SH_USE_YN_NM"
+			 		 , 'F' AS "MAT_CD"
+				  FROM CM_FKLIFT CF
+				  LEFT JOIN AD_EQUIP AE
+					ON CF.EQUIP_ID = AE.EQUIP_ID
+				  LEFT JOIN (
+						SELECT SE1.SH_NO
+							 , SE1.EQUIP_ID
+							 , SE1.SH_DT
+							 , SE1.SH_PRD_CLS
+							 , SE1.SH_PRD
+							 , SE1.SH_SQU
+							 , SE1.SH_LK_CLS
+							 , SE1.SH_PRC
+							 , SE1.SH_QTY
+							 , SE1.SH_USE_YN
+						  FROM SH_EQUIP SE1
+						  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_EQUIP GROUP BY EQUIP_ID) SE2
+							ON SE1.SH_NO = SE2.SH_NO) SE
+					ON CF.EQUIP_ID = SE.EQUIP_ID
+				 WHERE CF.EQUIP_ID = #{shId}
+			</when>
+			<when test='equipCd != null and equipCd.equals("K")'>
+				SELECT CK.EQUIP_ID AS "EQUIP_ID"
+					 , CK.EQUIP_CD AS "EQUIP_CD"
+					 , CK.EQUIP_NM AS "EQUIP_NM"
+					 , CK.EQUIP_ID AS "SH_ID"
+					 , CK.EQUIP_NM AS "SH_NM"
+			 		 , CK.USER_ID AS "SUP_ID"
+					 , CK.CP_CD AS "CP_CD"
+					 , CK.KART_WGT AS "KART_WGT"
+					 , CK.KART_STD AS "KART_STD"
+					 , CK.MAKE_YEAR AS "MAKE_YEAR"
+					 , CK.MAKE_CP_NM AS "MAKE_CP_NM"
+					 , CK.CM_PRICE AS "CM_PRICE"
+					 , CK.DT_ADDR AS "DT_ADDR"
+					 , CK.DT_ADDR2 AS "DT_ADDR2"
+					 , CK.LONGI_NO AS "LONGI_NO"
+					 , CK.LATI_NO AS "LATI_NO"
+					 , CK.TEL_NO AS "TEL_NO"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'KARTCD', CK.KART_CD, #{s_language}) AS "KART_CD_NM"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'KARTTYP', CK.KART_TYP, #{s_language}) AS "KART_TYP_NM"
+					 , AE.EQUIP_FILE_SEQ AS "FILE_M_SEQ"
+					 , SE.SH_NO AS "SH_NO"
+					 , TO_CHAR(SE.SH_DT, 'YYYY-MM-DD') AS "SH_DT"
+					 , SE.SH_PRD AS "SH_PRD"
+					 , SE.SH_SQU AS "SH_SQU"
+					 , SE.SH_LK_CLS AS "SH_LK_CLS"
+					 , SE.SH_PRC AS "SH_PRC"
+					 , SE.SH_QTY AS "SH_QTY"
+					 , SE.SH_USE_YN AS "SH_USE_YN"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'SHPRDCLS', SE.SH_PRD_CLS, #{s_language}) AS "SH_PRD_CLS_NM"
+					 , FN_EQUIP_STATE(CK.EQUIP_ID) AS "SH_USE_YN_NM"
+			 		 , 'K' AS "MAT_CD"
+				  FROM CM_KART CK
+				  LEFT JOIN AD_EQUIP AE
+					ON CK.EQUIP_ID = AE.EQUIP_ID
+				  LEFT JOIN (
+						SELECT SE1.SH_NO
+							 , SE1.EQUIP_ID
+							 , SE1.SH_DT
+							 , SE1.SH_PRD_CLS
+							 , SE1.SH_PRD
+							 , SE1.SH_SQU
+							 , SE1.SH_LK_CLS
+							 , SE1.SH_PRC
+							 , SE1.SH_QTY
+							 , SE1.SH_USE_YN
+						  FROM SH_EQUIP SE1
+						  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_EQUIP GROUP BY EQUIP_ID) SE2
+							ON SE1.SH_NO = SE2.SH_NO) SE
+					ON CK.EQUIP_ID = SE.EQUIP_ID
+				 WHERE CK.EQUIP_ID = #{shId}
+			</when>
+			<when test='equipCd != null and equipCd.equals("P")'>
+				SELECT CP.EQUIP_ID AS "EQUIP_ID"
+					 , CP.EQUIP_CD AS "EQUIP_CD"
+					 , CP.EQUIP_NM AS "EQUIP_NM"
+					 , CP.EQUIP_ID AS "SH_ID"
+					 , CP.EQUIP_NM AS "SH_NM"
+			 		 , CP.USER_ID AS "SUP_ID"
+					 , CP.CP_CD AS "CP_CD"
+					 , CP.PLT_WGT AS "PLT_WGT"
+					 , CP.MAKE_YEAR AS "MAKE_YEAR"
+					 , CP.MAKE_CP_NM AS "MAKE_CP_NM"
+					 , CP.CM_PRICE AS "CM_PRICE"
+					 , CP.AREA_NM1 AS "AREA_NM1"
+					 , CP.AREA_NM2 AS "AREA_NM2"
+					 , CP.DT_ADDR AS "DT_ADDR"
+					 , CP.DT_ADDR2 AS "DT_ADDR2"
+					 , CP.LONGI_NO AS "LONGI_NO"
+					 , CP.LATI_NO AS "LATI_NO"
+					 , CP.TEL_NO AS "TEL_NO"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'PLTCD', CP.PLT_CD, #{s_language}) AS "PLT_CD_NM"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'PLTTYPCD', CP.PLT_TYP_CD, #{s_language}) AS "PLT_TYP_CD_NM"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'PLTSTD', CP.PLT_STD, #{s_language}) AS "PLT_STD_NM"
+					 , AE.EQUIP_FILE_SEQ AS "FILE_M_SEQ"
+					 , SE.SH_NO AS "SH_NO"
+					 , TO_CHAR(SE.SH_DT, 'YYYY-MM-DD') AS "SH_DT"
+					 , SE.SH_PRD AS "SH_PRD"
+					 , SE.SH_SQU AS "SH_SQU"
+					 , SE.SH_LK_CLS AS "SH_LK_CLS"
+					 , SE.SH_PRC AS "SH_PRC"
+					 , SE.SH_QTY AS "SH_QTY"
+					 , SE.SH_USE_YN AS "SH_USE_YN"
+					 , FN_COMM_CODE_NM(#{s_companyCd}, 'SHPRDCLS', SE.SH_PRD_CLS, #{s_language}) AS "SH_PRD_CLS_NM"
+					 , FN_EQUIP_STATE(CP.EQUIP_ID) AS "SH_USE_YN_NM"
+			 		 , 'P' AS "MAT_CD"
+				  FROM CM_PLT CP
+				  LEFT JOIN AD_EQUIP AE
+					ON CP.EQUIP_ID = AE.EQUIP_ID
+				  LEFT JOIN (
+						SELECT SE1.SH_NO
+							 , SE1.EQUIP_ID
+							 , SE1.SH_DT
+							 , SE1.SH_PRD_CLS
+							 , SE1.SH_PRD
+							 , SE1.SH_SQU
+							 , SE1.SH_LK_CLS
+							 , SE1.SH_PRC
+							 , SE1.SH_QTY
+							 , SE1.SH_USE_YN
+						  FROM SH_EQUIP SE1
+						  JOIN (SELECT MAX(SH_NO) AS SH_NO FROM SH_EQUIP GROUP BY EQUIP_ID) SE2
+							ON SE1.SH_NO = SE2.SH_NO) SE
+					ON CP.EQUIP_ID = SE.EQUIP_ID
+				 WHERE CP.EQUIP_ID = #{shId}
+			</when>
+		</choose>
+	</select>
+
+	<select id="getFileList" resultType="CHashMap">
+		SELECT /* [ShareService.query][getFileList][공유 파일 목록 조회][Han Seong Jin][2024-10-26] */
+			   FILE_D_SEQ AS "FILE_D_SEQ"
+			 , FILE_PATH AS "FILE_PATH"
+			 , FILE_NAME AS "FILE_NAME"
+			 , FILE_SIZE AS "FILE_SIZE"
+			 , FILE_TYPE AS "FILE_TYPE"
+		  FROM TB_SH_FILE_D
+		 WHERE FILE_M_SEQ = NULLIF(#{fileMSeq}, '')::int4
+		   AND DEL_YN = 'N'
+	</select>
+
+	<select id="getSubFileList" resultType="CHashMap">
+		SELECT /* [ShareService.query][getFileList][공유 기본이미지 외 파일 목록 조회][Han Seong Jin][2024-12-15] */
+			   FILE_D_SEQ AS "FILE_D_SEQ"
+			 , FILE_PATH AS "FILE_PATH"
+			 , FILE_NAME AS "FILE_NAME"
+			 , FILE_SIZE AS "FILE_SIZE"
+			 , FILE_TYPE AS "FILE_TYPE"
+		  FROM TB_SH_FILE_D
+		 WHERE FILE_M_SEQ = NULLIF(#{fileMSeq2}, '')::int4
+		   AND DEL_YN = 'N'
+	</select>
+	
+	<insert id="insertApplyMatch">		
+		INSERT /* [ShareService.query][insertApplyMatch][매칭 신청 등록][Han Seong Jin][2024-10-27] */
+	          INTO CM_MATCH (
+	               MAT_NO
+				 , MAT_REQ_DT
+				 , MAT_CD
+				 , SH_NO
+				 , SUP_ID
+				 , CON_ID
+				 , DEL_YN
+				 , IN_USER_ID
+				 , IN_DT
+				 , UP_USER_ID
+				 , UP_DT
+		)
+	    VALUES (   CONCAT('MA', LPAD(CAST(NEXTVAL('sq_cm_match_seq') AS VARCHAR(8)), 8, '0'))
+				 , CURRENT_DATE
+				 , #{matCd}
+				 , #{shNo}
+				 , #{supId}
+				 , #{s_userId}
+				 , 'N'
+				 , #{s_userId}
+				 , NOW()
+				 , #{s_userId}
+				 , NOW()
+		)
+	</insert>
+
+	<update id="updateShUseYn">
+		UPDATE /* [ShareService.query][updateShUseYn][공유 상태 업데이트][Han Seong Jin][2024-10-27] */
+		<choose>
+			<when test='matCd != null and matCd.equals("W")'>
+        	   SH_WHOUSE
+			</when>
+			<when test='matCd != null and matCd.equals("C")'>
+        	   SH_CAR
+			</when>
+			<when test='matCd != null and matCd.equals("M")'>
+        	   SH_MANPW
+			</when>
+			<otherwise>
+        	   SH_EQUIP
+			</otherwise>
+		</choose>
+           SET SH_USE_YN = 'A'
+			 , UP_DT = NOW()
+		 WHERE SH_NO = #{shNo}
+	</update>
+	
+	<insert id="insertBoard">		
+		INSERT /* [ShareService.query][insertBoard][소통 문의 등록][Han Seong Jin][2024-10-27] */
+	          INTO SH_BOARD (
+	               COM_NO
+				 , SH_NO
+				 , CON_ID
+				 , SUP_ID
+				 , REQ_MARK
+				 , MAT_CD
+				 , DEL_YN
+				 , IN_USER_ID
+				 , IN_DT
+				 , UP_USER_ID
+				 , UP_DT
+		)
+	    VALUES (   CONCAT('SB', LPAD(CAST(NEXTVAL('sq_cm_match_seq') AS VARCHAR(8)), 8, '0'))
+				 , #{shNo}
+				 , #{s_userId}
+				 , #{supId}
+				 , #{reqMark}
+				 , #{matCd}
+				 , 'N'
+				 , #{s_userId}
+				 , NOW()
+				 , #{s_userId}
+				 , NOW()
+		)
+	</insert>
+</mapper>

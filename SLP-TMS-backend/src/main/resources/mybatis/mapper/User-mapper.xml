@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.api.framework.mapper.UserMapper">
+
+    <select id="selectByUsrIdAndUsrNm" resultType="CHashMap" >
+       select count(1) as id_cnt
+       from tpa050m a
+       where 1=1
+       and  a.usr_id = #{usrId}
+       and  a.usr_nm = #{usrNm}
+    </select>
+
+    <select id="selectByUsrId" resultType="CHashMap" >
+        select count(1) as id_cnt
+        from tpa050m a
+        where 1=1
+          and  a.usr_id = #{usrId}
+    </select>
+
+    <select id="countByUsrId" resultType="int" >
+        select count(1)
+        from tpa050m a
+        where 1=1
+          and a.usr_id  = #{usrId}
+    </select>
+    <select id="countByRepEmail" resultType="int"  >
+        select count(1)
+        from tpa040m a
+        where 1=1
+          and a.rep_email  = #{email}
+    </select>
+    <select id="conutByRegNo" resultType="int" >
+        select count(1)
+        from tpa040m a
+        where 1=1
+          and a.com_reg_no  = #{regNo}
+    </select>
+    <select id="getNewComId" resultType="String" >
+        WITH max_id AS (
+            SELECT COALESCE(
+                MAX(CASE 
+                    WHEN com_id ~ '^[0-9]+$' THEN CAST(com_id AS INTEGER)
+                    ELSE 0
+                END), 0) AS max_com_id
+            FROM tpa040m
+            where 1=1
+              and com_id !='SLP01'
+              and com_id ~ '^[0-9]+$'
+            )
+        SELECT LPAD((max_com_id + 1)::TEXT, 10, '0') AS new_com_id
+        FROM max_id;
+    </select>
+    <insert id="joinCompanySave">
+        INSERT INTO tpa040m
+        (
+              house_cd      , com_id              , com_nm             , com_reg_no
+            , rep_tel_no    , rep_email           , zip_cd             , bs_addr
+            , dt_addr
+            , del_yn        , frst_usr_id         , frst_rgst_dttm     , lst_chg_usr_id
+            , lst_chg_dttm  ,aprvd_dttm
+        )
+        values ( #{houseCd}   , #{comId}          , #{comNm}            , #{comRegNo}
+               , #{repTelNo}  , #{repEmail}       , #{zipCd}            , #{bsAddr}
+               , #{dtAddr}
+               , #{delYn}     , #{frstUsrId}      , #{frstRgstDttm}     , #{lstChgUsrId}
+               , #{lstChgDttm} ,#{aprvdDttm}
+        )
+    </insert>
+    <select id="selectBizlist" resultType="CHashMap" >
+        SELECT
+            A.house_cd,
+            A.biz_fld_cd,
+            A.biz_fld_nm,
+            case when B.biz_fld_cd is null then false
+                 else true
+                end as is_checked
+        FROM tpa041d A
+                 LEFT JOIN (
+            SELECT *
+            FROM TPA051D
+            WHERE house_cd = #{houseCd}
+              AND usr_id = #{usrId}
+              AND del_yn = 'N'
+        ) B
+                           ON A.house_cd = B.house_cd
+                            AND A.biz_fld_cd = B.biz_fld_cd
+        WHERE A.del_yn = 'N'
+          AND A.com_id = (select com_id from TPA050M where usr_id = #{usrId})
+    </select>
+    <insert id="insertBizInfo">
+        INSERT INTO tpa041d
+        (
+          house_cd   , com_id        , biz_fld_cd       , biz_fld_nm
+        , del_yn     , frst_usr_id   , frst_rgst_dttm   , lst_chg_usr_id
+        , lst_chg_dttm
+        )
+        VALUES
+            (
+              #{houseCd}   , #{comId}        , #{bizFldCd}       , #{bizFldNm}
+            , #{delYn}     , #{frstUsrId}   , #{frstRgstDttm}   , #{lstChgUsrId}
+            , #{lstChgDttm}
+            )
+    </insert>
+    <update id="updatePw">
+        update  fw_user
+        set pwd  = #{newPw}
+        where 1=1
+          and user_id  = #{usrId}
+
+    </update>
+    <update id="updatePwTpa050m">
+        update  tpa050m
+        set usr_pw  = #{newPw}
+        where 1=1
+          and usr_id  = #{usrId}
+
+    </update>
+
+
+    <select id="userInfo"  resultType="CHashMap" >
+/*userInfo*/
+        select
+            usr_id
+             ,usr_nm
+             ,usr_email
+             ,usr_hhp_no
+             ,(select com_nm from TPA040M where com_id = a.com_id and house_cd = a.house_cd ) as com_nm
+        from tpa050m a
+        where 1=1
+          and  a.house_cd = #{houseCd}
+          and  a.usr_id = #{usrId}
+    </select>
+
+    <update id="updateUserInfo" >
+
+        update tpa050m set usr_nm = #{usrNm} , usr_hhp_no = #{usrHhpNo}
+        where house_cd = #{houseCd}
+          and  com_id = #{comId}
+          and  usr_id = #{usrId}
+
+    </update>
+
+
+    <update id="updateLoginCnt">
+        update  fw_user
+        set login_cnt  = login_cnt + 1
+        where 1=1
+          and user_id  = #{usrId}
+    </update>
+
+    <update id="updateLoginCntInit">
+        update  fw_user
+        set login_cnt  = 0
+        where 1=1
+          and user_id  = #{usrId}
+    </update>
+
+</mapper>

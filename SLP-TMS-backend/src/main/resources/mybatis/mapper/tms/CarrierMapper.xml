@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.api.biz.tms.mapper.CarrierMapper">
+
+  <!-- 운송사 목록 조회 -->
+  <select id="selectCarriers" parameterType="map" resultType="map">
+    SELECT
+      tr_id,
+      house_cd,
+      com_cd,
+      com_id,
+      tr_nm,
+      tr_tp_cd,
+      tr_biz_reg_no,
+      tr_addr,
+      tr_mngr_nm,
+      tr_mngr_pno,
+      tr_mngr_email,
+      tr_bank_nm,
+      tr_bank_no,
+      tr_bill_rmk,
+      del_yn,
+      frst_usr_id,
+      frst_rgst_dttm,
+      lst_chg_usr_id,
+      lst_chg_dttm
+    FROM tms.ttm010m
+    WHERE del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND com_cd = #{comCd}
+    </if>
+    <if test="trNm != null and trNm != ''">
+      AND tr_nm ILIKE '%' || #{trNm} || '%'
+    </if>
+    <if test="trTpCd != null and trTpCd != ''">
+      AND tr_tp_cd = #{trTpCd}
+    </if>
+    ORDER BY frst_rgst_dttm DESC
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <!-- 운송사 상세 조회 -->
+  <select id="selectCarrier" parameterType="map" resultType="map">
+    SELECT
+      tr_id,
+      house_cd,
+      com_cd,
+      com_id,
+      tr_nm,
+      tr_tp_cd,
+      tr_biz_reg_no,
+      tr_addr,
+      tr_mngr_nm,
+      tr_mngr_pno,
+      tr_mngr_email,
+      tr_bank_nm,
+      tr_bank_no,
+      tr_bill_rmk,
+      del_yn,
+      frst_usr_id,
+      frst_rgst_dttm,
+      lst_chg_usr_id,
+      lst_chg_dttm
+    FROM tms.ttm010m
+    WHERE tr_id = #{trId}
+      AND del_yn = 'N'
+  </select>
+
+  <!-- 운송사 등록 -->
+  <insert id="insertCarrier" parameterType="map" useGeneratedKeys="true" keyProperty="trId">
+    INSERT INTO tms.ttm010m (
+      house_cd, com_cd, com_id, tr_nm, tr_tp_cd, tr_biz_reg_no,
+      tr_addr, tr_mngr_nm, tr_mngr_pno, tr_mngr_email,
+      tr_bank_nm, tr_bank_no, tr_bill_rmk,
+      del_yn, frst_usr_id, frst_rgst_dttm
+    ) VALUES (
+      #{houseCd}, #{comCd}, #{comId}, #{trNm}, #{trTpCd}, #{trBizRegNo},
+      #{trAddr}, #{trMngrNm}, #{trMngrPno}, #{trMngrEmail},
+      #{trBankNm}, #{trBankNo}, #{trBillRmk},
+      'N', #{frstUsrId}, CURRENT_TIMESTAMP
+    )
+  </insert>
+
+  <!-- 운송사 수정 -->
+  <update id="updateCarrier" parameterType="map">
+    UPDATE tms.ttm010m SET
+      tr_nm = #{trNm},
+      tr_tp_cd = #{trTpCd},
+      tr_biz_reg_no = #{trBizRegNo},
+      tr_addr = #{trAddr},
+      tr_mngr_nm = #{trMngrNm},
+      tr_mngr_pno = #{trMngrPno},
+      tr_mngr_email = #{trMngrEmail},
+      tr_bank_nm = #{trBankNm},
+      tr_bank_no = #{trBankNo},
+      tr_bill_rmk = #{trBillRmk},
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE tr_id = #{trId}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 운송사 삭제 (논리삭제) -->
+  <update id="deleteCarrier" parameterType="map">
+    UPDATE tms.ttm010m SET
+      del_yn = 'Y',
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE tr_id = #{trId}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 운송사 총 개수 조회 -->
+  <select id="countCarriers" parameterType="map" resultType="int">
+    SELECT COUNT(*)
+    FROM tms.ttm010m
+    WHERE del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND com_cd = #{comCd}
+    </if>
+    <if test="trNm != null and trNm != ''">
+      AND tr_nm ILIKE '%' || #{trNm} || '%'
+    </if>
+  </select>
+  
+  <select id="countCarriersByDate" parameterType="map" resultType="int">
+    SELECT COUNT(*)
+    FROM tms.ttm010m
+    WHERE del_yn = 'N'
+    AND tr_tp_cd LIKE 'TR' || #{datePrefix} || '%'
+  </select>
+
+</mapper>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+	
+<mapper namespace="com.api.framework.mapper.BoardMapper">
+
+    <select id="selectBoardList" resultType="CHashMap" >
+    /*selectBoardList*/
+        SELECT
+            fd.uid AS id,
+            fd.board_type,
+            fd.title,
+            CASE WHEN fd.attach_file_key IS NOT NULL THEN 'Y' ELSE 'N' END AS attach_yn,
+            TO_CHAR(COALESCE(fd.lst_chg_dttm, fd.frst_rgst_dttm), 'YYYY-MM-DD HH24:MI:SS') AS frst_rgst_dttm,
+            (select count(*) cnt from fw_board_comment a  where a.board_dt_id  = fd.uid ) as cmt_cnt,
+            fd.view_cnt,
+            fd.notice_yn,
+            fd.status,
+            fd.frst_usr_id,
+            case when flh.user_id is not null then 'Y' else 'N' END AS like_yn,
+            (select count(f2.user_id) from fw_board_like_his f2 where f2.board_dt_id = fd.uid and f2.board_id = fm.uid ) as like_cnt
+        FROM
+            fw_board_dt fd
+                JOIN fw_board_mgt fm ON fd.board_id = fm.uid
+                LEFT join (select f.user_id, f.board_dt_id from fw_board_like_his f where user_id = #{userId}) flh ON fd.uid = flh.board_dt_id
+        where 1=1
+        and fd.board_id = fm.uid
+        and fd.board_id = #{boardId}
+        and fd.del_yn = 'N'
+        and fm.use_yn = 'Y'
+        order by frst_rgst_dttm desc
+    </select>
+
+
+    <select id="selectNotice3LimitList" resultType="CHashMap" >
+        /*selectNotice*/
+        select
+            *
+        from
+            fw_board_dt fbd
+        where
+            board_id in (
+                select
+                    uid
+                from
+                    fw_board_mgt
+                where
+                    notice_yn = 'Y'
+                  and house_cd = #{houseCd}
+                  and com_cd = #{comCd} )
+          and notice_yn = 'Y'
+        order by frst_rgst_dttm desc
+        LIMIT 3
+    </select>
+
+    <update id="viewCntUpate" >
+        update  fw_board_dt set
+            view_cnt = view_cnt + 1
+        where 1=1
+        and uid = #{id}
+    </update>
+
+    <update id="LikeAdd" >
+        WITH upsert AS (
+                UPDATE fw_board_like_his
+                SET frst_rgst_dttm = CURRENT_TIMESTAMP
+                WHERE board_id = #{boardId}
+                  AND board_dt_id = #{boardDtId}
+                  AND user_id = #{userId}
+                    RETURNING *
+        )
+                INSERT INTO fw_board_like_his (
+                    board_id,
+                    board_dt_id,
+                    user_id,
+                    frst_rgst_dttm
+                )
+                SELECT
+                    #{boardId},
+                    #{boardDtId},
+                    #{userId},
+                    CURRENT_TIMESTAMP
+                    WHERE NOT EXISTS (
+            SELECT 1
+            FROM upsert
+        )
+    </update>
+
+    <delete id="LikeDel" >
+                Delete from fw_board_like_his
+                 where board_id = #{boardId}
+                 AND board_dt_id = #{boardDtId}
+                 AND user_id = #{userId}
+    </delete>
+
+
+</mapper>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.api.biz.tms.mapper.TmsStatsMapper">
+
+  <select id="selectStatsSummary" parameterType="map" resultType="map">
+    /* TMS 운송통계 요약 */
+    SELECT
+      COUNT(DISTINCT O.ordr_no) AS total_orders,
+      COUNT(DISTINCT D.dsptch_no) AS total_dispatches,
+      COUNT(DISTINCT D.car_id) AS total_vehicles,
+      COUNT(DISTINCT D.drivername) AS total_drivers,
+      COALESCE(SUM(D.transport_fee), 0) AS total_fee
+    FROM tms.ttm020m O
+    LEFT JOIN tms.ttm021d D ON D.house_cd = O.house_cd AND D.com_cd = O.com_cd AND D.com_id = O.com_id AND D.ordr_no = O.ordr_no
+    WHERE O.del_yn = 'N'
+      AND D.del_yn = 'N'
+    <if test="startDate != null and startDate != ''">
+      AND O.ordr_dttm &gt;= #{startDate}::timestamp
+    </if>
+    <if test="endDate != null and endDate != ''">
+      AND O.ordr_dttm &lt; #{endDate}::timestamp + interval '1 day'
+    </if>
+  </select>
+
+  <select id="selectStatsByClient" parameterType="map" resultType="map">
+    /* TMS 화주별 통계 */
+    SELECT
+      C.clnt_nm AS client_name,
+      COUNT(DISTINCT O.ordr_no) AS order_count,
+      COUNT(DISTINCT D.dsptch_no) AS dispatch_count,
+      COALESCE(SUM(D.transport_fee), 0) AS total_fee
+    FROM tms.ttm020m O
+    LEFT JOIN tms.ttm015d C ON C.house_cd = O.house_cd AND C.com_cd = O.com_cd AND C.com_id = O.com_id AND C.clnt_id = O.clnt_id
+    LEFT JOIN tms.ttm021d D ON D.house_cd = O.house_cd AND D.com_cd = O.com_cd AND D.com_id = O.com_id AND D.ordr_no = O.ordr_no
+    WHERE O.del_yn = 'N'
+      AND D.del_yn = 'N'
+    <if test="startDate != null and startDate != ''">
+      AND O.ordr_dttm &gt;= #{startDate}::timestamp
+    </if>
+    <if test="endDate != null and endDate != ''">
+      AND O.ordr_dttm &lt; #{endDate}::timestamp + interval '1 day'
+    </if>
+    GROUP BY C.clnt_nm
+    ORDER BY order_count DESC
+  </select>
+
+  <select id="selectStatsByRoute" parameterType="map" resultType="map">
+    /* TMS 노선별 통계 */
+    SELECT
+      O.ordr_orgn_addr AS from_addr,
+      O.ordr_dest_addr AS to_addr,
+      COUNT(DISTINCT O.ordr_no) AS order_count,
+      COUNT(DISTINCT D.dsptch_no) AS dispatch_count,
+      COALESCE(SUM(D.transport_fee), 0) AS total_fee
+    FROM tms.ttm020m O
+    LEFT JOIN tms.ttm021d D ON D.house_cd = O.house_cd AND D.com_cd = O.com_cd AND D.com_id = O.com_id AND D.ordr_no = O.ordr_no
+    WHERE O.del_yn = 'N'
+      AND D.del_yn = 'N'
+    <if test="startDate != null and startDate != ''">
+      AND O.ordr_dttm &gt;= #{startDate}::timestamp
+    </if>
+    <if test="endDate != null and endDate != ''">
+      AND O.ordr_dttm &lt; #{endDate}::timestamp + interval '1 day'
+    </if>
+    GROUP BY O.ordr_orgn_addr, O.ordr_dest_addr
+    ORDER BY order_count DESC
+  </select>
+
+  <select id="selectStatsByDriver" parameterType="map" resultType="map">
+    /* TMS 기사별 통계 */
+    SELECT
+      D.drivername AS driver_name,
+      D.driverphone AS driver_phone,
+      COUNT(DISTINCT D.dsptch_no) AS dispatch_count,
+      COALESCE(SUM(D.transport_fee), 0) AS total_fee
+    FROM tms.ttm021d D
+    WHERE D.del_yn = 'N'
+    <if test="startDate != null and startDate != ''">
+      AND D.dsptch_dttm &gt;= #{startDate}::timestamp
+    </if>
+    <if test="endDate != null and endDate != ''">
+      AND D.dsptch_dttm &lt; #{endDate}::timestamp + interval '1 day'
+    </if>
+    GROUP BY D.drivername, D.driverphone
+    ORDER BY dispatch_count DESC
+  </select>
+
+</mapper>
+

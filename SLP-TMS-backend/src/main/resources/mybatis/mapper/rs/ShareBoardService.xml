@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ShareBoardService">
+	<select id="getShareBoardList" resultType="CHashMap">
+		SELECT /* [ShareBoardService.query][getShareBoardList][공유자원 문의내역 조회][Han Seong Jin][2024-10-28] */
+			   SB.COM_NO AS "COM_NO"
+			 , SB.SH_NO AS "SH_NO"
+			 , SB.CON_ID AS "CON_ID"
+			 , SB.SUP_ID AS "SUP_ID"
+			 , SB.REQ_MARK AS "REQ_MARK"
+			 , SB.RES_MARK AS "RES_MARK"
+			 , SB.MAT_CD AS "MAT_CD"
+			 , SBIN.SH_ID AS "SH_ID"
+			 , SBIN.SH_NM AS "SH_NM"
+			 , CASE WHEN SB.MAT_CD = 'W' THEN '창고'
+			 		WHEN SB.MAT_CD = 'C' THEN '차량'
+					WHEN SB.MAT_CD = 'F' OR SB.MAT_CD = 'K' OR SB.MAT_CD = 'P' THEN '기자재'
+					WHEN SB.MAT_CD = 'M' THEN '인력'
+					WHEN SB.MAT_CD = 'W' THEN '창고'
+				END AS "MAT_CD_NM"
+			 , CASE WHEN SB.RES_MARK IS NOT NULL AND SB.RES_MARK != '' THEN '완료'
+			   ELSE '미완료'
+			    END AS "ANSWER_YN"
+			 , TO_CHAR(SB.IN_DT, 'YYYY-MM-DD') AS "IN_DT"
+		  FROM SH_BOARD SB
+		  JOIN FN_SHARE_BOARD_ID_NM(SB.MAT_CD, SB.SH_NO) SBIN
+		    ON SB.SH_NO = SBIN.SH_NO
+		 WHERE SB.DEL_YN = 'N'
+		 <if test="matCd != null and !matCd.equals('')">
+		   AND SB.MAT_CD = #{matCd}
+		 </if>
+		 <if test="reqMark != null and !reqMark.equals('')">
+		   AND SB.REQ_MARK LIKE '%' || #{reqMark} || '%'
+		 </if>
+		 ORDER BY SB.IN_DT DESC
+	</select>
+	
+	<insert id="insertBoard">		
+		INSERT /* [ShareBoardService.query][insertBoard][소통 문의 등록][Han Seong Jin][2024-10-27] */
+	          INTO SH_BOARD (
+	               COM_NO
+				 , SH_NO
+				 , CON_ID
+				 , SUP_ID
+				 , REQ_MARK
+				 , MAT_CD
+				 , DEL_YN
+				 , IN_USER_ID
+				 , IN_DT
+				 , UP_USER_ID
+				 , UP_DT
+		)
+	    VALUES (   CONCAT('SB', LPAD(CAST(NEXTVAL('sq_sh_board_seq') AS VARCHAR(8)), 8, '0'))
+				 , #{shNo}
+				 , #{s_userId}
+				 , #{supId}
+				 , #{reqMark}
+				 , #{matCd}
+				 , 'N'
+				 , #{s_userId}
+				 , NOW()
+				 , #{s_userId}
+				 , NOW()
+		)
+	</insert>
+
+	<update id="updateBoard">
+		UPDATE /* [ShareBoardService.query][updateBoard][소통 답변 등록][Han Seong Jin][2024-10-30] */
+        	   SH_BOARD
+           SET RES_MARK = #{resMark}
+			 , UP_USER_ID = #{s_userId}
+			 , UP_DT = NOW()
+		 WHERE COM_NO = #{comNo}
+	</update>
+	
+	<select id="getUserPhone" resultType="string">
+		SELECT /* [ShareBoardService.query][getUserPhone][수요자 전화번호 조회][Han Seong Jin][2024-11-03] */
+			   USER_PHONE AS "USER_PHONE"
+		  FROM TB_USER_INFO
+		 WHERE USER_ID = #{smsId}
+	</select>
+</mapper>

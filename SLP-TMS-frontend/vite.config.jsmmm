@@ -1,0 +1,28 @@
+import { defineConfig } from 'vite'
+import path from 'path'
+import obfuscator from 'rollup-plugin-obfuscator'
+import vue from '@vitejs/plugin-vue' // Vue 플러그인
+import Pages from 'vite-plugin-pages' // vite-plugin-pages 플러그인 추가
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, 'src'), // @를 src 디렉토리로 매핑
+    },
+  },
+  plugins: [
+    vue(), // Vue 플러그인
+    Pages(), // vite-plugin-pages 플러그인 추가
+    obfuscator({
+      global: true,
+      compact: true,
+      controlFlowFlattening: true,
+      deadCodeInjection: true,
+    }),
+  ],
+  build: {
+    rollupOptions: {
+      // 여기에 다른 Rollup 설정을 추가할 수 있습니다.
+    },
+  },
+})

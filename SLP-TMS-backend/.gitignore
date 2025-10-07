@@ -1,0 +1,12 @@
+*.class
+**/.gradle/
+**/.idea/
+*.lock
+*.bin
+**/build/
+**/out/
+**/bin/
+**/.vscode/
+*.log
+*.ds_store
+*.idea/

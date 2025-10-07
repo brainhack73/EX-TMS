@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.api.biz.tms.mapper.DispatchMapper">
+
+  <!-- 배차 목록 조회 -->
+  <select id="selectDispatches" parameterType="map" resultType="map">
+    SELECT
+      d.house_cd,
+      d.com_cd,
+      d.com_id,
+      d.ordr_no,
+      d.clnt_id,
+      d.dsptch_no,
+      d.car_id,
+      d.drivername,
+      d.driverphone,
+      d.invoiceno,
+      d.clnt_nm,
+      d.car_orgn_addr,
+      d.destination,
+      d.itmecode,
+      d.itemname,
+      d.quantity,
+      d.unit,
+      d.dsptch_dttm,
+      d.dsptch_sts_cd,
+      d.pickup_dttm,
+      d.delivery_dttm,
+      d.transport_fee,
+      d.dsptch_rmk1,
+      d.dsptch_rmk2,
+      d.del_yn,
+      d.frst_usr_id,
+      d.frst_rgst_dttm,
+      d.lst_chg_usr_id,
+      d.lst_chg_dttm,
+      o.shpr_nm as shipper_name,
+      o.ordr_dttm as order_datetime,
+      v.car_reg_no as vehicle_number,
+      v.car_name as vehicle_name
+    FROM tms.ttm021d d
+    LEFT JOIN tms.ttm020m o ON d.house_cd = o.house_cd 
+      AND d.com_cd = o.com_cd 
+      AND d.com_id = o.com_id 
+      AND d.clnt_id = o.clnt_id 
+      AND d.ordr_no = o.ordr_no
+    LEFT JOIN tms.ttm011d v ON d.house_cd = v.house_cd 
+      AND d.com_cd = v.com_cd 
+      AND d.com_id = v.com_id 
+      AND d.car_id = v.car_id
+    WHERE d.del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND d.house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND d.com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND d.com_id = #{comId}
+    </if>
+    <if test="dsptchNo != null and dsptchNo != ''">
+      AND d.dsptch_no ILIKE '%' || #{dsptchNo} || '%'
+    </if>
+    <if test="carId != null and carId != ''">
+      AND d.car_id = #{carId}
+    </if>
+    <if test="dsptchStsCd != null and dsptchStsCd != ''">
+      AND d.dsptch_sts_cd = #{dsptchStsCd}
+    </if>
+    <if test="startDate != null and startDate != ''">
+      AND d.dsptch_dttm >= #{startDate}
+    </if>
+    <if test="endDate != null and endDate != ''">
+      AND d.dsptch_dttm &lt;= #{endDate}
+    </if>
+    ORDER BY d.dsptch_dttm DESC, d.frst_rgst_dttm DESC
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <!-- 배차 상세 조회 -->
+  <select id="selectDispatch" parameterType="map" resultType="map">
+    SELECT
+      d.house_cd,
+      d.com_cd,
+      d.com_id,
+      d.ordr_no,
+      d.clnt_id,
+      d.dsptch_no,
+      d.car_id,
+      d.drivername,
+      d.driverphone,
+      d.invoiceno,
+      d.clnt_nm,
+      d.car_orgn_addr,
+      d.destination,
+      d.itmecode,
+      d.itemname,
+      d.quantity,
+      d.unit,
+      d.dsptch_dttm,
+      d.dsptch_sts_cd,
+      d.pickup_dttm,
+      d.delivery_dttm,
+      d.transport_fee,
+      d.dsptch_rmk1,
+      d.dsptch_rmk2,
+      d.del_yn,
+      d.frst_usr_id,
+      d.frst_rgst_dttm,
+      d.lst_chg_usr_id,
+      d.lst_chg_dttm,
+      o.shpr_nm as shipper_name,
+      o.ordr_dttm as order_datetime
+    FROM tms.ttm021d d
+    LEFT JOIN tms.ttm020m o ON d.house_cd = o.house_cd 
+      AND d.com_cd = o.com_cd 
+      AND d.com_id = o.com_id 
+      AND d.clnt_id = o.clnt_id 
+      AND d.ordr_no = o.ordr_no
+    WHERE d.house_cd = #{houseCd}
+      AND d.com_cd = #{comCd}
+      AND d.com_id = #{comId}
+      AND d.ordr_no = #{ordrNo}
+      AND d.clnt_id = #{clntId}
+      AND d.dsptch_no = #{dsptchNo}
+      AND d.del_yn = 'N'
+  </select>
+
+  <!-- 배차 등록 -->
+  <insert id="insertDispatch" parameterType="map">
+    INSERT INTO tms.ttm021d (
+      house_cd, com_cd, com_id, ordr_no, clnt_id, dsptch_no,
+      car_id, drivername, driverphone, invoiceno, clnt_nm,
+      car_orgn_addr, destination, itmecode, itemname, quantity, unit,
+      dsptch_dttm, dsptch_sts_cd, pickup_dttm, delivery_dttm,
+      transport_fee, dsptch_rmk1, dsptch_rmk2,
+      del_yn, frst_usr_id, frst_rgst_dttm
+    ) VALUES (
+      #{houseCd}, #{comCd}, #{comId}, #{ordrNo}, #{clntId}, #{dsptchNo},
+      #{carId}, #{driverName}, #{driverPhone}, #{invoiceNo}, #{clntNm},
+      #{carOrgnAddr}, #{destination}, #{itmecode}, #{itemname}, #{quantity}, #{unit},
+      #{dsptchDttm}, #{dsptchStsCd}, #{pickupDttm}, #{deliveryDttm},
+      #{transportFee}, #{dsptchRmk1}, #{dsptchRmk2},
+      'N', #{frstUsrId}, CURRENT_TIMESTAMP
+    )
+  </insert>
+
+  <!-- 배차 수정 -->
+  <update id="updateDispatch" parameterType="map">
+    UPDATE tms.ttm021d SET
+      car_id = #{carId},
+      drivername = #{driverName},
+      driverphone = #{driverPhone},
+      invoiceno = #{invoiceNo},
+      clnt_nm = #{clntNm},
+      car_orgn_addr = #{carOrgnAddr},
+      destination = #{destination},
+      itmecode = #{itmecode},
+      itemname = #{itemname},
+      quantity = #{quantity},
+      unit = #{unit},
+      dsptch_dttm = #{dsptchDttm},
+      dsptch_sts_cd = #{dsptchStsCd},
+      pickup_dttm = #{pickupDttm},
+      delivery_dttm = #{deliveryDttm},
+      transport_fee = #{transportFee},
+      dsptch_rmk1 = #{dsptchRmk1},
+      dsptch_rmk2 = #{dsptchRmk2},
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND com_id = #{comId}
+      AND ordr_no = #{ordrNo}
+      AND clnt_id = #{clntId}
+      AND dsptch_no = #{dsptchNo}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 배차 삭제 (논리삭제) -->
+  <update id="deleteDispatch" parameterType="map">
+    UPDATE tms.ttm021d SET
+      del_yn = 'Y',
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND com_id = #{comId}
+      AND ordr_no = #{ordrNo}
+      AND clnt_id = #{clntId}
+      AND dsptch_no = #{dsptchNo}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 배차 총 개수 조회 -->
+  <select id="countDispatches" parameterType="map" resultType="int">
+    SELECT COUNT(*)
+    FROM tms.ttm021d
+    WHERE del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND com_id = #{comId}
+    </if>
+    <if test="dsptchNo != null and dsptchNo != ''">
+      AND dsptch_no ILIKE '%' || #{dsptchNo} || '%'
+    </if>
+  </select>
+
+</mapper>

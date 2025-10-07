@@ -1,0 +1,290 @@
+name: Deploy on commit message (SSM, wait result)
+
+on:
+  push:
+    branches: ["dev", "main"]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "deploy target"
+        required: true
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # --- 개발 서버 배포 (dev) ---
+  deploy-dev:
+    if: |
+      (github.event_name == 'push' && github.ref_name == 'dev' && contains(github.event.head_commit.message, 'deploy')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'dev')
+    runs-on: ubuntu-latest
+    env:
+      SRC_DIR: /opt/slp/src
+      APP_DIR: /opt/slp
+      APP_JAR_NAME: app.jar
+      REPO_URL: https://github.com/parkviewxi/SLP-back-end.git
+
+    steps:
+      - name: Checkout (metadata only)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Assert secrets (dev)
+        run: |
+          test -n "${{ secrets.AWS_REGION }}" || { echo "AWS_REGION empty"; exit 1; }
+          test -n "${{ secrets.INSTANCE_ID }}" || { echo "INSTANCE_ID empty"; exit 1; }
+          test -n "${{ secrets.GH_PAT }}" || { echo "GH_PAT empty"; exit 1; }
+          echo "::add-mask::${{ secrets.GH_PAT }}"
+          echo "Dev secrets OK"
+
+      - name: Build & Deploy on EC2 via SSM (send + wait)
+        id: ssm
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          set -e
+          TAG="${{ github.ref_name }}"
+          SHA="${{ github.sha }}"
+          INST="${{ secrets.INSTANCE_ID }}"
+          SRC_DIR="${SRC_DIR}"
+          APP_DIR="${APP_DIR}"
+          APP_JAR_NAME="${APP_JAR_NAME}"
+          REPO_URL="${REPO_URL}"
+          AWS_REGION="${{ secrets.AWS_REGION }}"
+
+          cat > remote-deploy.sh <<'SCRIPT'
+          set -euo pipefail
+          export PATH="/usr/local/bin:/usr/bin:/bin"
+          if [ -z "${HOME:-}" ]; then export HOME=/root; fi
+
+          SRC_DIR="__SRC_DIR__"
+          APP_DIR="__APP_DIR__"
+          APP_JAR_NAME="__APP_JAR_NAME__"
+          REPO_URL="__REPO_URL__"
+          SHA="__SHA__"
+          GIT_PAT="__GIT_PAT__"
+
+          echo "[INFO] Checkout @ $SHA"
+
+          if ! command -v git >/dev/null 2>&1; then
+            (dnf install -y git || yum install -y git)
+          fi
+
+          mkdir -p "$SRC_DIR"
+          chown -R "$(id -u)":"$(id -g)" "$SRC_DIR" || true
+
+          if [ ! -d "$SRC_DIR/.git" ]; then
+            git -c safe.directory="$SRC_DIR" \
+                -c url."https://oauth2:${GIT_PAT}@github.com/".insteadOf="https://github.com/" \
+                clone "$REPO_URL" "$SRC_DIR"
+          fi
+
+          git -C "$SRC_DIR" -c safe.directory="$SRC_DIR" \
+              -c url."https://oauth2:${GIT_PAT}@github.com/".insteadOf="https://github.com/" \
+              fetch --all --tags --prune
+          git -C "$SRC_DIR" -c safe.directory="$SRC_DIR" checkout -f "$SHA"
+
+          chmod +x "$SRC_DIR/gradlew" || true
+          "$SRC_DIR/gradlew" -p "$SRC_DIR" clean bootJar -x test
+
+          JAR=$(ls -1t "$SRC_DIR"/build/libs/*.jar | head -n 1 || true)
+          [ -n "$JAR" ] || { echo "[ERR] No JAR in build/libs"; exit 2; }
+          cp "$JAR" "/tmp/$APP_JAR_NAME"
+
+          bash "$APP_DIR/deploy.sh" "/tmp/$APP_JAR_NAME"
+          SCRIPT
+
+          esc() { printf '%s' "$1" | sed -e 's/[\/&]/\\&/g'; }
+          sed -i "s#__SRC_DIR__#$(esc "$SRC_DIR")#g" remote-deploy.sh
+          sed -i "s#__APP_DIR__#$(esc "$APP_DIR")#g" remote-deploy.sh
+          sed -i "s#__APP_JAR_NAME__#$(esc "$APP_JAR_NAME")#g" remote-deploy.sh
+          sed -i "s#__REPO_URL__#$(esc "$REPO_URL")#g" remote-deploy.sh
+          sed -i "s#__SHA__#$(esc "$SHA")#g" remote-deploy.sh
+          sed -i "s#__GIT_PAT__#$(esc "$GH_PAT")#g" remote-deploy.sh
+
+          B64=$(base64 -w0 remote-deploy.sh 2>/dev/null || base64 remote-deploy.sh)
+
+          CMD_ID=$(aws ssm send-command \
+            --cli-binary-format raw-in-base64-out \
+            --region "$AWS_REGION" \
+            --targets "Key=instanceIds,Values=$INST" \
+            --document-name "AWS-RunShellScript" \
+            --comment "Dev deploy ${TAG:-$SHA} (${SHA:0:7})" \
+            --parameters "commands=[\"echo $B64 | base64 -d > /tmp/remote-deploy.sh\",\"bash /tmp/remote-deploy.sh\"]" \
+            --query "Command.CommandId" --output text)
+
+          echo "command_id=$CMD_ID" >> $GITHUB_OUTPUT
+          echo "Sent SSM command: $CMD_ID"
+
+      - name: Wait & show SSM result
+        run: |
+          set -e
+          CMD_ID="${{ steps.ssm.outputs.command_id }}"
+          INST="${{ secrets.INSTANCE_ID }}"
+          AWS_REGION="${{ secrets.AWS_REGION }}"
+
+          for i in {1..30}; do
+            STATUS=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query Status --output text || true)
+            echo "SSM status: $STATUS"
+            [[ "$STATUS" == "Success" ]] && break
+            [[ "$STATUS" == "Failed" || "$STATUS" == "Cancelled" || "$STATUS" == "TimedOut" ]] && { echo "FAILED"; break; }
+            sleep 6
+          done
+
+          echo "---- STDOUT ----"
+          aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query StandardOutputContent --output text || true
+          echo "---- STDERR ----"
+          aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query StandardErrorContent --output text || true
+
+          FINAL=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query Status --output text || echo "Unknown")
+          [ "$FINAL" = "Success" ] || { echo "Deployment failed. Status=$FINAL"; exit 1; }
+
+  # --- 운영 서버 배포 (main) ---
+  deploy-prod:
+    if: |
+      (github.event_name == 'push' && github.ref_name == 'main' && contains(github.event.head_commit.message, 'deploy:prod')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'prod')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    env:
+      SRC_DIR: /opt/slp/src
+      APP_DIR: /opt/slp
+      APP_JAR_NAME: app.jar
+      REPO_URL: https://github.com/parkviewxi/SLP-back-end.git
+
+    steps:
+      - name: Checkout (metadata only)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Assert secrets (prod)
+        run: |
+          test -n "${{ secrets.AWS_REGION }}" || { echo "AWS_REGION empty"; exit 1; }
+          test -n "${{ secrets.INSTANCE_ID_PROD }}" || { echo "INSTANCE_ID_PROD empty"; exit 1; }
+          test -n "${{ secrets.GH_PAT }}" || { echo "GH_PAT empty"; exit 1; }
+          echo "::add-mask::${{ secrets.GH_PAT }}"
+          echo "Prod secrets OK"
+
+      - name: Build & Deploy on EC2 via SSM (send + wait)
+        id: ssm
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          set -e
+          TAG="${{ github.ref_name }}"
+          SHA="${{ github.sha }}"
+          INST="${{ secrets.INSTANCE_ID_PROD }}"
+          SRC_DIR="${SRC_DIR}"
+          APP_DIR="${APP_DIR}"
+          APP_JAR_NAME="${APP_JAR_NAME}"
+          REPO_URL="${REPO_URL}"
+          AWS_REGION="${{ secrets.AWS_REGION }}"
+
+          cat > remote-deploy.sh <<'SCRIPT'
+          set -euo pipefail
+          export PATH="/usr/local/bin:/usr/bin:/bin"
+          if [ -z "${HOME:-}" ]; then export HOME=/root; fi
+
+          SRC_DIR="__SRC_DIR__"
+          APP_DIR="__APP_DIR__"
+          APP_JAR_NAME="__APP_JAR_NAME__"
+          REPO_URL="__REPO_URL__"
+          SHA="__SHA__"
+          GIT_PAT="__GIT_PAT__"
+
+          echo "[INFO] Checkout @ $SHA"
+
+          if ! command -v git >/dev/null 2>&1; then
+            (dnf install -y git || yum install -y git)
+          fi
+
+          mkdir -p "$SRC_DIR"
+          chown -R "$(id -u)":"$(id -g)" "$SRC_DIR" || true
+
+          if [ ! -d "$SRC_DIR/.git" ]; then
+            git -c safe.directory="$SRC_DIR" \
+                -c url."https://oauth2:${GIT_PAT}@github.com/".insteadOf="https://github.com/" \
+                clone "$REPO_URL" "$SRC_DIR"
+          fi
+
+          git -C "$SRC_DIR" -c safe.directory="$SRC_DIR" \
+              -c url."https://oauth2:${GIT_PAT}@github.com/".insteadOf="https://github.com/" \
+              fetch --all --tags --prune
+          git -C "$SRC_DIR" -c safe.directory="$SRC_DIR" checkout -f "$SHA"
+
+          chmod +x "$SRC_DIR/gradlew" || true
+          "$SRC_DIR/gradlew" -p "$SRC_DIR" clean bootJar -x test
+
+          JAR=$(ls -1t "$SRC_DIR"/build/libs/*.jar | head -n 1 || true)
+          [ -n "$JAR" ] || { echo "[ERR] No JAR in build/libs"; exit 2; }
+          cp "$JAR" "/tmp/$APP_JAR_NAME"
+
+          bash "$APP_DIR/deploy.sh" "/tmp/$APP_JAR_NAME"
+          SCRIPT
+
+          esc() { printf '%s' "$1" | sed -e 's/[\/&]/\\&/g'; }
+          sed -i "s#__SRC_DIR__#$(esc "$SRC_DIR")#g" remote-deploy.sh
+          sed -i "s#__APP_DIR__#$(esc "$APP_DIR")#g" remote-deploy.sh
+          sed -i "s#__APP_JAR_NAME__#$(esc "$APP_JAR_NAME")#g" remote-deploy.sh
+          sed -i "s#__REPO_URL__#$(esc "$REPO_URL")#g" remote-deploy.sh
+          sed -i "s#__SHA__#$(esc "$SHA")#g" remote-deploy.sh
+          sed -i "s#__GIT_PAT__#$(esc "$GH_PAT")#g" remote-deploy.sh
+
+          B64=$(base64 -w0 remote-deploy.sh 2>/dev/null || base64 remote-deploy.sh)
+
+          CMD_ID=$(aws ssm send-command \
+            --cli-binary-format raw-in-base64-out \
+            --region "$AWS_REGION" \
+            --targets "Key=instanceIds,Values=$INST" \
+            --document-name "AWS-RunShellScript" \
+            --comment "Prod deploy ${TAG:-$SHA} (${SHA:0:7})" \
+            --parameters "commands=[\"echo $B64 | base64 -d > /tmp/remote-deploy.sh\",\"bash /tmp/remote-deploy.sh\"]" \
+            --query "Command.CommandId" --output text)
+
+          echo "command_id=$CMD_ID" >> $GITHUB_OUTPUT
+          echo "Sent SSM command: $CMD_ID"
+
+      - name: Wait & show SSM result
+        run: |
+          set -e
+          CMD_ID="${{ steps.ssm.outputs.command_id }}"
+          INST="${{ secrets.INSTANCE_ID_PROD }}"
+          AWS_REGION="${{ secrets.AWS_REGION }}"
+
+          for i in {1..30}; do
+            STATUS=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query Status --output text || true)
+            echo "SSM status: $STATUS"
+            [[ "$STATUS" == "Success" ]] && break
+            [[ "$STATUS" == "Failed" || "$STATUS" == "Cancelled" || "$STATUS" == "TimedOut" ]] && { echo "FAILED"; break; }
+            sleep 6
+          done
+
+          echo "---- STDOUT ----"
+          aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query StandardOutputContent --output text || true
+          echo "---- STDERR ----"
+          aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query StandardErrorContent --output text || true
+
+          FINAL=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query Status --output text || echo "Unknown")
+          [ "$FINAL" = "Success" ] || { echo "Deployment failed. Status=$FINAL"; exit 1; }

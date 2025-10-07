@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.api.biz.tms.mapper.TmsDispatchMapper">
+
+  <select id="selectDispatches" parameterType="map" resultType="map">
+    /* TMS 배차관리 목록 조회 */
+    SELECT
+      D.house_cd,
+      D.com_cd,
+      D.com_id,
+      D.dsptch_no,
+      D.ordr_no,
+      D.car_id,
+      D.drivername,
+      D.driverphone,
+      D.car_orgn_addr AS from_addr,
+      D.destination AS to_addr,
+      D.itemname,
+      D.dsptch_dttm,
+      'test' AS dsptch_sts_cd,
+      D.transport_fee,
+      C.clnt_nm AS client
+    FROM tms.ttm021d D
+    LEFT JOIN tms.ttm020m O
+      ON O.house_cd = D.house_cd AND O.com_cd = D.com_cd AND O.com_id = D.com_id AND O.ordr_no = D.ordr_no
+    LEFT JOIN tms.ttm015d C
+      ON C.house_cd = O.house_cd AND C.com_cd = O.com_cd AND C.com_id = O.com_id AND C.clnt_id = O.clnt_id
+    WHERE D.del_yn = 'N'
+    <if test="startDate != null and startDate != ''">
+      AND D.dsptch_dttm &gt;= #{startDate}::timestamp
+    </if>
+    <if test="endDate != null and endDate != ''">
+      AND D.dsptch_dttm &lt; #{endDate}::timestamp + interval '1 day'
+    </if>
+    <if test="client != null and client != ''">
+      AND C.clnt_nm ILIKE '%' || #{client} || '%'
+    </if>
+    <if test="driver != null and driver != ''">
+      AND D.drivername ILIKE '%' || #{driver} || '%'
+    </if>
+    <if test="carId != null and carId != ''">
+      AND D.car_id ILIKE '%' || #{carId} || '%'
+    </if>
+    <if test="status != null and status != ''">
+      AND 'test' = 'test'  -- 임시 상태 필터 자리표시자
+    </if>
+    ORDER BY D.dsptch_dttm DESC, D.dsptch_no DESC
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <select id="selectDispatch" parameterType="map" resultType="map">
+    /* TMS 배차관리 상세 조회 */
+    SELECT
+      D.house_cd,
+      D.com_cd,
+      D.com_id,
+      D.dsptch_no,
+      D.ordr_no,
+      D.car_id,
+      D.drivername,
+      D.driverphone,
+      D.car_orgn_addr AS from_addr,
+      D.destination AS to_addr,
+      D.itemname,
+      D.dsptch_dttm,
+      'test' AS dsptch_sts_cd,
+      D.transport_fee,
+      C.clnt_nm AS client
+    FROM tms.ttm021d D
+    LEFT JOIN tms.ttm020m O
+      ON O.house_cd = D.house_cd AND O.com_cd = D.com_cd AND O.com_id = D.com_id AND O.ordr_no = D.ordr_no
+    LEFT JOIN tms.ttm015d C
+      ON C.house_cd = O.house_cd AND C.com_cd = O.com_cd AND C.com_id = O.com_id AND C.clnt_id = O.clnt_id
+    WHERE D.house_cd = #{houseCd}
+      AND D.com_cd = #{comCd}
+      AND D.com_id = #{comId}
+      AND D.dsptch_no = #{dsptchNo}
+      AND D.del_yn = 'N'
+  </select>
+
+</mapper>
+

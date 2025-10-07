@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15.7
+    environment:
+      POSTGRES_USER: gipne01
+      POSTGRES_PASSWORD: 1q2w3e$R%T
+      POSTGRES_DB: c01
+    ports:
+      - '15432:5432' # 외부 접속용 포트
+    volumes:
+      - '/Users/seokbonglee/docker/data:/var/lib/postgresql/data2' # 로컬 데이터 디렉터리
+      - './init-db.sh:/docker-entrypoint-initdb.d/init-db.sh' # 초기화 스크립트
+    restart: always

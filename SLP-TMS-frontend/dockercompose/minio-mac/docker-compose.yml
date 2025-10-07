@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  minio:
+    image: minio/minio
+    container_name: minio
+    ports:
+      - '9000:9000'
+      - '9090:9090'
+    environment:
+      MINIO_ROOT_USER: gipne
+      MINIO_ROOT_PASSWORD: gipne01!!
+    volumes:
+      - '/Users/seokbonglee/docker/data/minio:/data'
+    command: server /data --console-address ":9090" --address "0.0.0.0:9000"
+    restart: always

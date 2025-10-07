@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+	
+<mapper namespace="com.api.framework.mapper.MenuMapper">
+
+    <select id="getMenu" resultType="CHashMap">
+    /* getMenu*/
+        SELECT DISTINCT
+        a.menu_code,
+        a.is_active,
+        b.level,
+        b.sort_no,
+        b.title,
+        b.en_title,
+        b.p_code,
+        c.prg_url
+        FROM
+        fw_menu_role a
+        LEFT JOIN fw_menu b ON a.menu_code = b.code AND a.house_cd = b.house_cd
+        LEFT JOIN fw_program_info c ON b.prg_cd = c.prg_cd AND c.house_cd = b.house_cd
+        WHERE
+        <choose>
+            <when test="roleIds == null or roleIds.size() == 0">
+                a.role_id IN (select role_id from fw_role_group where role_name = 'GUEST' AND house_cd = #{houseCd})
+            </when>
+            <otherwise>
+                a.role_id IN
+                <foreach item="role" collection="roleIds" open="(" separator="," close=")">
+                    #{role.roleId}::INTEGER
+                </foreach>
+                AND a.is_active = 'Y'
+                AND a.house_cd = #{houseCd}
+            </otherwise>
+        </choose>
+        ORDER BY p_code, menu_code, sort_no
+
+    </select>
+
+</mapper>

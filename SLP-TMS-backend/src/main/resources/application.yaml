@@ -1,0 +1,52 @@
+jwt:
+  header: Authorization
+  secret: DC47021F97EC0BAD9D63EAD76D788F8057FA54908120AC260DAEC0F623360E122D0D50BE46F9B5F8FE7DE5E24A3AEFB0
+  refresh-secret: 726D6D42ADE0DBFEFD1080FB2BFD89A1BD5062C425B93EC9DE581F1E3D9D326C2944FBC1A22CA0F614AD189610F7EE7C
+  token-validity-in-seconds: '3600' #1시간
+  #token-validity-in-seconds: '20'
+  refresh-token-validity-in-seconds: '86400'
+spring:
+  profiles:
+    active: local
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: darktree86@gmail.com
+    password: isma rhgm fmkn ikrl
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  servlet:
+    multipart:
+      max-file-size: 1024MB      # 단일 파일 크기 제한
+      max-request-size: 1024MB   # 전체 요청 크기 제한
+  jpa:
+    generate-ddl: false
+    database: postgresql
+    hibernate:
+      #ddl-auto: create
+      use-new-id-generator-mappings: 'false'
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        show-sql: false
+        format_sql: false
+        use_sql_comments: false
+        id:
+          new_generator_mappings: true  # 최신 ID 생성 전략 사용
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+mybatis:
+  mapper-locations: classpath:mybatis/mapper/**/**.xml
+  type-aliases-package: com.api.utils.mybatis.aliases
+decorator:
+  datasource:
+    p6spy:
+      enable-logging: true
+

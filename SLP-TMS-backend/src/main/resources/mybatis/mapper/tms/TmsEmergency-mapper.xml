@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.api.biz.tms.mapper.TmsEmergencyMapper">
+
+  <select id="selectEmergencies" parameterType="map" resultType="map">
+    /* TMS 비상관리 목록 조회 */
+    SELECT
+      E.house_cd,
+      E.com_cd,
+      E.com_id,
+      E.dsptch_no,
+      E.emgcy_no,
+      E.emgcy_datetime,
+      E.emgcy_loc,
+      E.emgcy_cd,
+      E.emgcy_desc,
+      E.emgcy_photo_url,
+      'test' AS emergency_sts_cd,
+      D.car_orgn_addr AS from_addr,
+      D.destination AS to_addr,
+      D.itemname,
+      C.clnt_nm AS client
+    FROM tms.ttm028d E
+    LEFT JOIN tms.ttm021d D
+      ON D.house_cd = E.house_cd AND D.com_cd = E.com_cd AND D.com_id = E.com_id AND D.dsptch_no = E.dsptch_no
+    LEFT JOIN tms.ttm020m O
+      ON O.house_cd = E.house_cd AND O.com_cd = E.com_cd AND O.com_id = E.com_id AND O.ordr_no = E.ordr_no
+    LEFT JOIN tms.ttm015d C
+      ON C.house_cd = O.house_cd AND C.com_cd = O.com_cd AND C.com_id = O.com_id AND C.clnt_id = O.clnt_id
+    WHERE 1=1
+      AND E.del_yn = 'N'
+    <if test="startDate != null and startDate != ''">
+      AND E.emgcy_datetime &gt;= #{startDate}::timestamp
+    </if>
+    <if test="endDate != null and endDate != ''">
+      AND E.emgcy_datetime &lt; #{endDate}::timestamp + interval '1 day'
+    </if>
+    <if test="client != null and client != ''">
+      AND C.clnt_nm ILIKE '%' || #{client} || '%'
+    </if>
+    <if test="dsptchNo != null and dsptchNo != ''">
+      AND E.dsptch_no ILIKE '%' || #{dsptchNo} || '%'
+    </if>
+    <if test="status != null and status != ''">
+      AND 'test' = 'test'  -- 임시 상태 필터 자리표시자
+    </if>
+    ORDER BY E.emgcy_datetime DESC, E.emgcy_no DESC
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <select id="selectEmergency" parameterType="map" resultType="map">
+    /* TMS 비상관리 상세 조회 */
+    SELECT
+      E.house_cd,
+      E.com_cd,
+      E.com_id,
+      E.dsptch_no,
+      E.emgcy_no,
+      E.emgcy_datetime,
+      E.emgcy_loc,
+      E.emgcy_cd,
+      E.emgcy_desc,
+      E.emgcy_photo_url,
+      'test' AS emergency_sts_cd,
+      D.car_orgn_addr AS from_addr,
+      D.destination AS to_addr,
+      D.itemname,
+      C.clnt_nm AS client
+    FROM tms.ttm028d E
+    LEFT JOIN tms.ttm021d D
+      ON D.house_cd = E.house_cd AND D.com_cd = E.com_cd AND D.com_id = E.com_id AND D.dsptch_no = E.dsptch_no
+    LEFT JOIN tms.ttm020m O
+      ON O.house_cd = E.house_cd AND O.com_cd = E.com_cd AND O.com_id = E.com_id AND O.ordr_no = E.ordr_no
+    LEFT JOIN tms.ttm015d C
+      ON C.house_cd = O.house_cd AND C.com_cd = O.com_cd AND C.com_id = O.com_id AND C.clnt_id = O.clnt_id
+    WHERE E.house_cd = #{houseCd}
+      AND E.com_cd = #{comCd}
+      AND E.com_id = #{comId}
+      AND E.dsptch_no = #{dsptchNo}
+      AND E.emgcy_no = #{emgcyNo}
+      AND E.del_yn = 'N'
+  </select>
+
+  <insert id="insertEmergency" parameterType="map">
+    /* TMS 비상관리 등록 */
+    INSERT INTO tms.ttm028d (
+      house_cd, com_cd, com_id, dsptch_no, emgcy_no,
+      emgcy_datetime, emgcy_loc, emgcy_cd, emgcy_desc, emgcy_photo_url,
+      del_yn, frst_usr_id, frst_rgst_dttm
+    ) VALUES (
+      #{houseCd}, #{comCd}, #{comId}, #{dsptchNo}, #{emgcyNo},
+      #{emgcyDatetime}, #{emgcyLoc}, #{emgcyCd}, #{emgcyDesc}, #{emgcyPhotoUrl},
+      'N', #{frstUsrId}, CURRENT_TIMESTAMP
+    )
+  </insert>
+
+  <update id="updateEmergency" parameterType="map">
+    /* TMS 비상관리 수정 */
+    UPDATE tms.ttm028d SET
+      emgcy_datetime = #{emgcyDatetime},
+      emgcy_loc = #{emgcyLoc},
+      emgcy_cd = #{emgcyCd},
+      emgcy_desc = #{emgcyDesc},
+      emgcy_photo_url = #{emgcyPhotoUrl},
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND com_id = #{comId}
+      AND dsptch_no = #{dsptchNo}
+      AND emgcy_no = #{emgcyNo}
+      AND del_yn = 'N'
+  </update>
+
+  <update id="deleteEmergency" parameterType="map">
+    /* TMS 비상관리 삭제 (소프트 삭제) */
+    UPDATE tms.ttm028d SET
+      del_yn = 'Y',
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND com_id = #{comId}
+      AND dsptch_no = #{dsptchNo}
+      AND emgcy_no = #{emgcyNo}
+      AND del_yn = 'N'
+  </update>
+
+</mapper>
+

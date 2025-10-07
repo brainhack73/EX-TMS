@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.api.framework.mapper.CompanyMapper">
+
+    <select id="getBizFldList" resultType="CHashMap" >
+        select biz_fld_cd  as code
+              ,biz_fld_nm  as code_nm
+          from tpa014d
+        where 1=1
+          and house_cd = #{houseCd}
+          and del_yn ='N'
+    </select>
+
+    <select id="initCompanyList" resultType="CHashMap">
+        SELECT a.house_cd
+        , a.com_id
+        , a.com_nm
+        , a.rep_tel_no
+        , b.usr_nm
+        , b.usr_hhp_no
+        , (SELECT STRING_AGG(c.biz_fld_nm, ', ')
+        FROM tpa041d c
+        WHERE c.house_cd = a.house_cd
+        AND c.com_id = a.com_id) AS biz_fld_nm
+        FROM tpa040m a
+        LEFT OUTER JOIN
+        tpa050m b ON a.house_cd = b.house_cd
+        AND a.com_id = b.com_id
+        AND b.adm_yn = 'Y'
+        WHERE 1=1
+        AND a.house_cd = #{houseCd}
+        <if test="bizFldCd != null and bizFldCd.size() > 0">
+            AND EXISTS (
+            SELECT 1
+            FROM tpa041d D
+            WHERE D.biz_fld_cd IN
+            <foreach item="item" collection="bizFldCd" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+            and d.com_id = a.com_id
+            )
+        </if>
+        <if test="comNm != null and comNm != ''">
+            AND a.com_nm LIKE CONCAT('%', #{comNm}, '%')
+        </if>
+    </select>
+
+    <select id="selectCompanyList" resultType="CHashMap">
+        SELECT a.house_cd
+             , a.com_id
+             , a.com_nm
+             , a.rep_tel_no
+             , b.usr_nm
+             , b.usr_hhp_no
+             , (SELECT STRING_AGG(c.biz_fld_nm, ', ')
+                  FROM tpa041d c
+                 WHERE c.house_cd = a.house_cd
+                   AND c.com_id = a.com_id) AS biz_fld_nm
+        FROM tpa040m a
+        LEFT OUTER JOIN
+              tpa050m b ON a.house_cd = b.house_cd
+                       AND a.com_id = b.com_id
+                       AND b.adm_yn = 'Y'
+        WHERE 1=1
+        AND a.house_cd = #{houseCd}
+        <if test="bizFldCd != null and bizFldCd.size() > 0">
+        AND EXISTS (
+        SELECT 1
+        FROM tpa041d D
+        WHERE D.biz_fld_cd IN
+            <foreach item="item" collection="bizFldCd" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        and d.com_id = a.com_id
+            )
+        </if>
+        <if test="comNm != null and comNm != ''">
+            AND a.com_nm LIKE CONCAT('%', #{comNm}, '%')
+        </if>
+    </select>
+
+    <select id="selectCompanyDtl" resultType="CHashMap">
+        select a.com_nm
+             , a.com_reg_no
+             , a.rep_tel_no
+             , a.rep_email
+             , '('||a.zip_cd||')' ||a.bs_addr as bs_addr
+             , a.dt_addr
+             , b.usr_nm
+             , b.usr_email
+             , b.usr_tel_no
+             , b.usr_hhp_no
+        from tpa040m a
+                 inner join tpa050m b
+                            on a.com_id= b.com_id and b.adm_yn='Y'
+        where 1=1
+          and a.house_cd =#{houseCd}
+          and a.com_id =#{comId}
+
+    </select>
+
+    <select id="selectCompanyDtlBizList" resultType="CHashMap" >
+        select biz_fld_cd
+             ,biz_fld_nm
+        from tpa041d
+        where 1=1
+          and house_cd =#{houseCd}
+          and com_id = #{comId}
+    </select>
+
+    <select id="selectCompanyApprDtl" resultType="CHashMap">
+        select a.house_cd
+             ,a.com_id
+             ,a.com_nm
+             ,a.com_reg_no
+             ,a.rep_tel_no
+             ,a.rep_email
+             ,a.zip_cd
+             ,a.bs_addr
+             ,a.dt_addr
+        from tpa040m a
+        where 1=1
+          and a.house_cd =#{houseCd}
+          and a.com_id =#{comId}
+
+    </select>
+
+    <select id="selectMngApprDtl" resultType="CHashMap">
+        select a.house_cd
+             ,a.com_id
+             ,a.usr_id
+             ,a.usr_nm
+             ,a.usr_tel_no
+             ,a.usr_hhp_no
+        from tpa050m a
+        where 1=1
+          and a.house_cd =#{houseCd}
+          and a.com_id =#{comId}
+          and a.adm_yn = 'Y'
+    </select>
+
+    <select id="allBizFldList" resultType="CHashMap" >
+        select biz_fld_cd
+             ,biz_fld_nm
+        from tpa014d
+        where 1=1
+          and house_cd =#{houseCd}
+          and del_yn ='N'
+    </select>
+
+    <update id="updateCompany" >
+        UPDATE tpa040m
+        SET
+            com_nm = #{comNm},
+            com_reg_no = #{comRegNo},
+            rep_tel_no = #{repTelNo},
+            rep_email = #{repEmail},
+            zip_cd = #{zipCd},
+            bs_addr = #{bsAddr},
+            dt_addr = #{dtAddr},
+            lst_chg_usr_id = #{lstChgUsrId},
+            lst_chg_dttm = #{lstChgDttm}
+        WHERE
+            house_cd = #{houseCd}
+          AND com_id = #{comId}
+    </update>
+
+    <update id="updateUser">
+        UPDATE tpa050m
+        SET
+            usr_nm = #{usrNm},
+            usr_tel_no = #{usrTelNo},
+            usr_hhp_no = #{usrHhpNo},
+            lst_chg_usr_id = #{lstChgUsrId},
+            lst_chg_dttm = #{lstChgDttm}
+        WHERE
+            house_cd = #{houseCd}
+          AND com_id = #{comId}
+          AND usr_id = #{usrId}
+    </update>
+
+    <delete id="deleteBizFld">
+        delete from tpa041d
+        where 1=1
+               and house_cd= #{houseCd}
+               and com_id = #{comId}
+    </delete>
+
+    <select id="memberIntiList" resultType="CHashMap">
+        select a.house_cd
+                ,a.usr_id
+                ,a.com_id
+                ,a.usr_email
+                ,a.usr_nm
+                ,a.usr_hhp_no
+                ,a.rgt_aprvl_dttm
+                ,a.usr_st_cd
+                ,c.code_nm  as usr_st_cd_nm
+                ,a.lst_lgin_dttm
+                ,a.adm_yn
+                ,b.com_nm
+                ,d.uid
+        from tpa050m a
+        inner join tpa040m b
+        on a.house_cd = b.house_cd and a.com_id  = b.com_id
+        left outer join fw_common_code_dtl c
+        on a.usr_st_cd  = c.code and code_grp = 'usr_st_cd' and c.use_yn ='Y' and c.del_yn='N'
+        inner join fw_user d
+        on a.usr_id = d.user_id
+        where a.house_cd = #{houseCd}
+        <choose>
+            <when test="showAllUsers == true">
+                <!-- 포털 관리자: 모든 사용자 조회 (com_id 필터링 없음) -->
+            </when>
+            <when test="userComId != null and userComId != ''">
+                <!-- 회원사 관리자: 해당 회사의 사용자만 조회 -->
+                AND a.com_id = #{userComId}
+            </when>
+            <otherwise>
+                <!-- 기본값: comCd로 필터링 -->
+                AND a.com_id = #{comCd}
+            </otherwise>
+        </choose>
+        <if test="statusCd != null and statusCd.size() > 0">
+        and usr_st_cd IN
+            <foreach item="item" collection="statusCd" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="usrNm != null and usrNm != ''">
+            AND a.usr_nm  LIKE CONCAT('%', #{usrNm}, '%')
+        </if>
+    </select>
+    
+    <select id="getLoginUserInfo" resultType="CHashMap">
+        select a.house_cd
+                ,a.usr_id
+                ,a.com_id
+                ,a.usr_email
+                ,a.usr_nm
+                ,a.adm_yn
+                ,b.com_nm
+        from tpa050m a
+        inner join tpa040m b
+        on a.house_cd = b.house_cd and a.com_id = b.com_id
+        where a.house_cd = #{houseCd}
+        AND a.usr_id = #{userId}
+    </select>
+
+    <update id="updateMemberStatus">
+        UPDATE tpa050m
+        SET
+            usr_st_cd = #{usrStCd},
+            lst_chg_usr_id = #{lstChgUsrId},
+            lst_chg_dttm = #{lstChgDttm}
+        WHERE
+            house_cd = #{houseCd}
+          AND usr_id = #{usrId}
+    </update>
+
+    <select id="companyInfo" resultType="CHashMap">
+        select
+            house_cd,
+            com_cd,
+            com_nm,
+            com_reg_no,
+            rep_tel_no,
+            rep_email,
+            zip_cd,
+            bs_addr,
+            dt_addr,
+            vl_frst_reg_yn,
+            (
+                select
+                    coalesce(TM.com_id_yn, 'N')
+                from
+                    TPA010M TM
+                where
+                    house_cd = A.house_cd ) as com_id_yn
+        from
+            tpa011d A
+        where coalesce(del_yn,'N') = 'N'
+    </select>
+</mapper>

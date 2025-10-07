@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.api.framework.mapper.CommCodeMapper">
+
+
+
+    <update id="updateCommCode"  >
+        update fw_common_code set
+
+         lst_chg_usr_id = #{lstChgUsrId}
+        ,lst_chg_dttm = now()
+
+        <if test="codeGrpNm != null and codeGrpNm != ''">
+            ,code_grp_nm = #{codeGrpNm}
+        </if>
+
+        where house_cd = #{houseCd}
+        and com_cd = #{comCd}
+        and code_grp = #{codeGrp}
+
+    </update>
+
+
+    <update id="updateCommCodeDtl"  >
+        update fw_common_code_dtl set
+
+        lst_chg_usr_id = #{lstChgUsrId}
+        ,lst_chg_dttm = now()
+
+        <if test="codeNm != null and codeNm != ''">
+            ,code_nm = #{codeNm}
+        </if>
+
+        <if test="ref1 != null and ref1 != ''">
+            ,ref1 = #{ref1}
+        </if>
+        <if test="ref2 != null and ref2 != ''">
+            ,ref2 = #{ref2}
+        </if>
+        <if test="ref3 != null and ref3 != ''">
+            ,ref3 = #{ref3}
+        </if>
+        <if test="ref4 != null and ref4 != ''">
+            ,ref4 = #{ref4}
+        </if>
+        <if test="ref5 != null and ref5 != ''">
+            ,ref5 = #{ref5}
+        </if>
+
+        where house_cd = #{houseCd}
+        and com_cd = #{comCd}
+        and code = #{code}
+
+    </update>
+
+</mapper>

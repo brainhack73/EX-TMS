@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.api.biz.tms.mapper.VehicleMapper">
+
+  <!-- 차량 목록 조회 -->
+  <select id="selectVehicles" parameterType="map" resultType="map">
+    SELECT
+      v.house_cd,
+      v.com_cd,
+      v.com_id,
+      v.car_id,
+      v.car_reg_no,
+      v.car_name,
+      v.car_yr_spc,
+      v.car_tp_cd,
+      v.car_tn,
+      v.car_tr_lngth,
+      v.car_load_wt,
+      v.car_load_vl,
+      v.dngr_yn,
+      v.chem_yn,
+      v.bt_yn,
+      v.car_sts_cd,
+      v.car_expr_date,
+      v.car_reg_date,
+      v.car_rmk1,
+      v.car_rmk2,
+      v.del_yn,
+      v.frst_usr_id,
+      v.frst_rgst_dttm,
+      v.lst_chg_usr_id,
+      v.lst_chg_dttm,
+      t.tr_nm as carrier_name,
+      d.drivername as driver_name,
+      d.driverphone as driver_phone
+    FROM tms.ttm011d v
+    LEFT JOIN tms.ttm010m t ON v.house_cd = t.house_cd 
+      AND v.com_cd = t.com_cd 
+      AND v.com_id = t.com_id
+    LEFT JOIN tms.ttm013d d ON v.house_cd = d.house_cd 
+      AND v.com_cd = d.com_cd 
+      AND v.com_id = d.com_id 
+      AND v.car_id = d.car_id
+      AND d.del_yn = 'N'
+    WHERE v.del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND v.house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND v.com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND v.com_id = #{comId}
+    </if>
+    <if test="carRegNo != null and carRegNo != ''">
+      AND v.car_reg_no ILIKE '%' || #{carRegNo} || '%'
+    </if>
+    <if test="carStsCd != null and carStsCd != ''">
+      AND v.car_sts_cd = #{carStsCd}
+    </if>
+    <if test="carTpCd != null and carTpCd != ''">
+      AND v.car_tp_cd = #{carTpCd}
+    </if>
+    ORDER BY v.frst_rgst_dttm DESC
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <!-- 차량 상세 조회 -->
+  <select id="selectVehicle" parameterType="map" resultType="map">
+    SELECT
+      v.house_cd,
+      v.com_cd,
+      v.com_id,
+      v.car_id,
+      v.car_reg_no,
+      v.car_name,
+      v.car_yr_spc,
+      v.car_tp_cd,
+      v.car_tn,
+      v.car_tr_lngth,
+      v.car_load_wt,
+      v.car_load_vl,
+      v.dngr_yn,
+      v.chem_yn,
+      v.bt_yn,
+      v.car_sts_cd,
+      v.car_expr_date,
+      v.car_reg_date,
+      v.car_rmk1,
+      v.car_rmk2,
+      v.del_yn,
+      v.frst_usr_id,
+      v.frst_rgst_dttm,
+      v.lst_chg_usr_id,
+      v.lst_chg_dttm,
+      t.tr_nm as carrier_name
+    FROM tms.ttm011d v
+    LEFT JOIN tms.ttm010m t ON v.house_cd = t.house_cd 
+      AND v.com_cd = t.com_cd 
+      AND v.com_id = t.com_id
+    WHERE v.house_cd = #{houseCd}
+      AND v.com_cd = #{comCd}
+      AND v.com_id = #{comId}
+      AND v.car_id = #{carId}
+      AND v.del_yn = 'N'
+  </select>
+
+  <!-- 차량 등록 -->
+  <insert id="insertVehicle" parameterType="map">
+    INSERT INTO tms.ttm011d (
+      house_cd, com_cd, com_id, car_id, car_reg_no, car_name,
+      car_yr_spc, car_tp_cd, car_tn, car_tr_lngth, car_load_wt,
+      car_load_vl, dngr_yn, chem_yn, bt_yn, car_sts_cd,
+      car_expr_date, car_reg_date, car_rmk1, car_rmk2,
+      del_yn, frst_usr_id, frst_rgst_dttm
+    ) VALUES (
+      #{houseCd}, #{comCd}, #{comId}, #{carId}, #{carRegNo}, #{carName},
+      #{carYrSpc}, #{carTpCd}, #{carTn}, #{carTrLngth}, #{carLoadWt},
+      #{carLoadVl}, #{dngrYn}, #{chemYn}, #{btYn}, #{carStsCd},
+      #{carExprDate}, #{carRegDate}, #{carRmk1}, #{carRmk2},
+      'N', #{frstUsrId}, CURRENT_TIMESTAMP
+    )
+  </insert>
+
+  <!-- 차량 수정 -->
+  <update id="updateVehicle" parameterType="map">
+    UPDATE tms.ttm011d SET
+      car_reg_no = #{carRegNo},
+      car_name = #{carName},
+      car_yr_spc = #{carYrSpc},
+      car_tp_cd = #{carTpCd},
+      car_tn = #{carTn},
+      car_tr_lngth = #{carTrLngth},
+      car_load_wt = #{carLoadWt},
+      car_load_vl = #{carLoadVl},
+      dngr_yn = #{dngrYn},
+      chem_yn = #{chemYn},
+      bt_yn = #{btYn},
+      car_sts_cd = #{carStsCd},
+      car_expr_date = #{carExprDate},
+      car_reg_date = #{carRegDate},
+      car_rmk1 = #{carRmk1},
+      car_rmk2 = #{carRmk2},
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND com_id = #{comId}
+      AND car_id = #{carId}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 차량 삭제 (논리삭제) -->
+  <update id="deleteVehicle" parameterType="map">
+    UPDATE tms.ttm011d SET
+      del_yn = 'Y',
+      lst_chg_usr_id = #{lstChgUsrId},
+      lst_chg_dttm = CURRENT_TIMESTAMP
+    WHERE house_cd = #{houseCd}
+      AND com_cd = #{comCd}
+      AND com_id = #{comId}
+      AND car_id = #{carId}
+      AND del_yn = 'N'
+  </update>
+
+  <!-- 차량 총 개수 조회 -->
+  <select id="countVehicles" parameterType="map" resultType="int">
+    SELECT COUNT(*)
+    FROM tms.ttm011d
+    WHERE del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND com_id = #{comId}
+    </if>
+    <if test="carRegNo != null and carRegNo != ''">
+      AND car_reg_no ILIKE '%' || #{carRegNo} || '%'
+    </if>
+  </select>
+
+  <!-- 차량 유지보수 이력 조회 -->
+  <select id="selectMaintenanceHistory" parameterType="map" resultType="map">
+    SELECT
+      m.house_cd,
+      m.com_cd,
+      m.com_id,
+      m.car_id,
+      m.car_mng_no,
+      m.car_mng_cd,
+      m.car_mng_cnt,
+      m.car_mng_dt,
+      m.car_mng_rmk1,
+      m.car_mng_rmk,
+      m.del_yn,
+      m.frst_usr_id,
+      m.frst_rgst_dttm,
+      m.lst_chg_usr_id,
+      m.lst_chg_dttm
+    FROM tms.ttm012d m
+    WHERE m.del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND m.house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND m.com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND m.com_id = #{comId}
+    </if>
+    <if test="carId != null and carId != ''">
+      AND m.car_id = #{carId}
+    </if>
+    ORDER BY m.car_mng_dt DESC, m.car_mng_no DESC
+    LIMIT COALESCE(#{limit}, 1000)
+    OFFSET COALESCE(#{offset}, 0)
+  </select>
+
+  <!-- 차량 기사 정보 조회 -->
+  <select id="selectDriverInfo" parameterType="map" resultType="map">
+    SELECT
+      d.house_cd,
+      d.com_cd,
+      d.com_id,
+      d.car_id,
+      d.driver_id,
+      d.drivername,
+      d.driverphone,
+      d.driver_reg_no,
+      d.driver_add,
+      d.driver_hire_dt,
+      d.driver_sts_cd,
+      d.del_yn,
+      d.frst_usr_id,
+      d.frst_rgst_dttm,
+      d.lst_chg_usr_id,
+      d.lst_chg_dttm
+    FROM tms.ttm013d d
+    WHERE d.del_yn = 'N'
+    <if test="houseCd != null and houseCd != ''">
+      AND d.house_cd = #{houseCd}
+    </if>
+    <if test="comCd != null and comCd != ''">
+      AND d.com_cd = #{comCd}
+    </if>
+    <if test="comId != null and comId != ''">
+      AND d.com_id = #{comId}
+    </if>
+    <if test="carId != null and carId != ''">
+      AND d.car_id = #{carId}
+    </if>
+    ORDER BY d.frst_rgst_dttm DESC
+  </select>
+
+</mapper>

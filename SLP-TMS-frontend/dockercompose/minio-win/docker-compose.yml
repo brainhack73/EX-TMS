@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  minio:
+    image: minio/minio
+    container_name: minio
+    ports:
+      - '9000:9000'
+      - '9090:9090'
+    environment:
+      MINIO_ROOT_USER: Gipne
+      MINIO_ROOT_PASSWORD: gipne01!!
+    volumes:
+      - 'C:/docker/data/minio:/data' # 윈도우 절대 경로 지정
+    command: server --console-address ":9090" /data
+    restart: always

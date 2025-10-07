@@ -1,0 +1,215 @@
+name: Frontend Deploy on commit message (SSM, build on server) [PROD]
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch: {}
+
+jobs:
+  deploy-frontend-prod:
+    if: contains(github.event.head_commit.message, 'deploy:prod')
+    runs-on: ubuntu-latest
+
+    env:
+      FRONT_SRC_DIR: /opt/slp/front/src
+      FRONT_OUT_DIR: /opt/slp/front
+      FRONT_DIST_DIR: dist
+      BUILD_SUBDIR: .
+      FRONT_REPO_URL: https://github.com/parkviewxi/SLP-front-end.git
+      FRONT_REF: main
+      NGINX_SERVICE: nginx
+
+    steps:
+      - name: Checkout (metadata only)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Assert secrets
+        run: |
+          test -n "${{ secrets.AWS_REGION }}"       || { echo "AWS_REGION empty"; exit 1; }
+          test -n "${{ secrets.INSTANCE_ID_PROD }}" || { echo "INSTANCE_ID_PROD empty"; exit 1; }
+          test -n "${{ secrets.GH_PAT }}"           || { echo "GH_PAT empty"; exit 1; }
+          echo "::add-mask::${{ secrets.GH_PAT }}"
+          echo "Secrets OK"
+
+      - name: Build & Deploy FRONT via SSM (send + wait)
+        id: ssm
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          set -e
+          INST="${{ secrets.INSTANCE_ID_PROD }}"
+          AWS_REGION="${{ secrets.AWS_REGION }}"
+
+          FRONT_SRC_DIR="${FRONT_SRC_DIR}"
+          FRONT_OUT_DIR="${FRONT_OUT_DIR}"
+          FRONT_DIST_DIR="${FRONT_DIST_DIR}"
+          BUILD_SUBDIR="${BUILD_SUBDIR}"
+          FRONT_REPO_URL="${FRONT_REPO_URL}"
+          FRONT_REF="${FRONT_REF}"
+          NGINX_SERVICE="${NGINX_SERVICE}"
+
+          cat > remote-deploy-frontend.sh <<'SCRIPT'
+          set -euo pipefail
+          export PATH="/usr/local/bin:/usr/bin:/bin"
+          [ -n "${HOME:-}" ] || export HOME=/root
+
+          FRONT_SRC_DIR="__FRONT_SRC_DIR__"
+          FRONT_OUT_DIR="__FRONT_OUT_DIR__"
+          FRONT_DIST_DIR="__FRONT_DIST_DIR__"
+          BUILD_SUBDIR="__BUILD_SUBDIR__"
+          FRONT_REPO_URL="__FRONT_REPO_URL__"
+          FRONT_REF="__FRONT_REF__"
+          NGINX_SERVICE="__NGINX_SERVICE__"
+          GIT_PAT="__GIT_PAT__"
+
+          echo "[INFO] Frontend checkout @ $FRONT_REF"
+
+          # git
+          command -v git >/dev/null 2>&1 || (dnf install -y git || yum install -y git)
+
+          # Node >= 18 (없으면 Node 20 설치)
+          NEED_NODE=0
+          if ! command -v node >/dev/null 2>&1; then NEED_NODE=1; else
+            MAJOR=$(node -v | sed 's/^v//' | cut -d. -f1)
+            [ "$MAJOR" -ge 18 ] || NEED_NODE=1
+          fi
+          if [ "$NEED_NODE" -eq 1 ]; then
+            echo "[INFO] Installing Node.js 20"
+            set +e
+            curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
+            (dnf install -y nodejs || yum install -y nodejs)
+            set -e
+            node -v && npm -v
+          fi
+
+          mkdir -p "$FRONT_SRC_DIR" "$FRONT_OUT_DIR/releases"
+
+          # 최초 clone
+          if [ ! -d "$FRONT_SRC_DIR/.git" ]; then
+            git -c safe.directory="$FRONT_SRC_DIR" \
+                -c url."https://oauth2:${GIT_PAT}@github.com/".insteadOf="https://github.com/" \
+                clone "$FRONT_REPO_URL" "$FRONT_SRC_DIR"
+          fi
+
+          # ===== fetch / checkout (robust) =====
+          GITCFG=(-c safe.directory="$FRONT_SRC_DIR" \
+                  -c url."https://oauth2:${GIT_PAT}@github.com/".insteadOf="https://github.com/")
+          git -C "$FRONT_SRC_DIR" "${GITCFG[@]}" fetch --all --tags --prune
+
+          REF="$FRONT_REF"
+          if ! git -C "$FRONT_SRC_DIR" "${GITCFG[@]}" rev-parse --verify --quiet "origin/$REF" >/dev/null; then
+            DEFAULT_REF=$(git -C "$FRONT_SRC_DIR" "${GITCFG[@]}" ls-remote --symref origin HEAD | awk '/^ref:/{sub("refs/heads/","",$2); print $2}')
+            echo "[WARN] origin/$REF not found. Fallback to default: $DEFAULT_REF"
+            REF="$DEFAULT_REF"
+          fi
+          git -C "$FRONT_SRC_DIR" "${GITCFG[@]}" checkout -B deploy --track "origin/$REF"
+          echo "[INFO] Using ref: $REF (tracking origin/$REF)"
+          # ===== end fetch / checkout =====
+
+          # 모노레포면 하위로 이동
+          REL_SRC="$FRONT_SRC_DIR/$BUILD_SUBDIR"
+          cd "$REL_SRC"
+
+          # === robust install for rollup optional dep bug ===
+          npm --version
+          export npm_config_audit=false
+          export npm_config_fund=false
+          export npm_config_optional=true
+
+          rm -rf node_modules
+          rm -f package-lock.json
+          npm cache clean --force
+          npm i --include=optional
+
+          # (보강) x86_64에서 rollup 네이티브 패키지 누락 시 보완 설치
+          if [ "$(uname -m)" = "x86_64" ] && [ ! -d node_modules/@rollup/rollup-linux-x64-gnu ]; then
+            echo "[WARN] rollup native package missing, installing explicitly..."
+            npm i -D @rollup/rollup-linux-x64-gnu@latest || true
+          fi
+
+          # 빌드
+          npm run build
+          # === end install ===
+
+          # 릴리즈 배치
+          HEAD_SHA=$(git -C "$FRONT_SRC_DIR" rev-parse --short=7 HEAD || echo "unknown")
+          BUILD_ID=$(date +%Y%m%d%H%M%S)-$HEAD_SHA
+          REL="$FRONT_OUT_DIR/releases/$BUILD_ID"
+          mkdir -p "$REL"
+          [ -d "$FRONT_DIST_DIR" ] || { echo "[ERR] Build output not found: $FRONT_DIST_DIR"; exit 2; }
+          cp -a "$FRONT_DIST_DIR/." "$REL/"
+          chmod -R a=rX,u+w "$REL"
+
+          # 기존 dist가 디렉터리면 1회 백업
+          if [ -d "$FRONT_OUT_DIR/$FRONT_DIST_DIR" ] && [ ! -L "$FRONT_OUT_DIR/$FRONT_DIST_DIR" ]; then
+            mv "$FRONT_OUT_DIR/$FRONT_DIST_DIR" "$FRONT_OUT_DIR/${FRONT_DIST_DIR}.bak.$(date +%s)" || true
+          fi
+
+          # 심볼릭 링크 스왑
+          ln -sfn "$REL" "$FRONT_OUT_DIR/$FRONT_DIST_DIR"
+
+          # (선택) 후처리 스크립트
+          if [ -x "$FRONT_OUT_DIR/set.sh" ]; then
+            echo "[INFO] Running set.sh"
+            bash "$FRONT_OUT_DIR/set.sh" || true
+          fi
+
+          # Nginx reload
+          systemctl reload "$NGINX_SERVICE" || systemctl restart "$NGINX_SERVICE"
+          echo "[OK] Deployed release $BUILD_ID -> $FRONT_OUT_DIR/$FRONT_DIST_DIR"
+          SCRIPT
+
+          esc(){ printf '%s' "$1" | sed -e 's/[\/&]/\\&/g'; }
+          sed -i "s#__FRONT_SRC_DIR__#$(esc "$FRONT_SRC_DIR")#g" remote-deploy-frontend.sh
+          sed -i "s#__FRONT_OUT_DIR__#$(esc "$FRONT_OUT_DIR")#g" remote-deploy-frontend.sh
+          sed -i "s#__FRONT_DIST_DIR__#$(esc "$FRONT_DIST_DIR")#g" remote-deploy-frontend.sh
+          sed -i "s#__BUILD_SUBDIR__#$(esc "$BUILD_SUBDIR")#g" remote-deploy-frontend.sh
+          sed -i "s#__FRONT_REPO_URL__#$(esc "$FRONT_REPO_URL")#g" remote-deploy-frontend.sh
+          sed -i "s#__FRONT_REF__#$(esc "$FRONT_REF")#g" remote-deploy-frontend.sh
+          sed -i "s#__NGINX_SERVICE__#$(esc "$NGINX_SERVICE")#g" remote-deploy-frontend.sh
+          sed -i "s#__GIT_PAT__#$(esc "$GH_PAT")#g" remote-deploy-frontend.sh
+
+          B64=$(base64 -w0 remote-deploy-frontend.sh 2>/dev/null || base64 remote-deploy-frontend.sh)
+          CMD_ID=$(aws ssm send-command \
+            --cli-binary-format raw-in-base64-out \
+            --region "$AWS_REGION" \
+            --targets "Key=instanceIds,Values=${{ secrets.INSTANCE_ID_PROD }}" \
+            --document-name "AWS-RunShellScript" \
+            --comment "Front Deploy ($FRONT_REF)" \
+            --parameters "commands=[\"echo $B64 | base64 -d > /tmp/remote-deploy-frontend.sh\",\"bash /tmp/remote-deploy-frontend.sh\"]" \
+            --query "Command.CommandId" --output text)
+
+          echo "command_id=$CMD_ID" >> $GITHUB_OUTPUT
+          echo "Sent SSM command: $CMD_ID"
+
+      - name: Wait & show SSM result
+        run: |
+          set -e
+          CMD_ID="${{ steps.ssm.outputs.command_id }}"
+          INST="${{ secrets.INSTANCE_ID_PROD }}"
+          AWS_REGION="${{ secrets.AWS_REGION }}"
+
+          for i in {1..30}; do
+            STATUS=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query Status --output text || true)
+            echo "SSM status: $STATUS"
+            [[ "$STATUS" == "Success" ]] && break
+            [[ "$STATUS" == "Failed" || "$STATUS" == "Cancelled" || "$STATUS" == "TimedOut" ]] && { echo "FAILED"; break; }
+            sleep 6
+          done
+
+          echo "---- STDOUT ----"
+          aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query StandardOutputContent --output text || true
+          echo "---- STDERR ----"
+          aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query StandardErrorContent --output text || true
+
+          FINAL=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$CMD_ID" --instance-id "$INST" --query Status --output text || echo "Unknown")
+          [ "$FINAL" = "Success" ] || { echo "Deployment failed. Status=$FINAL"; exit 1; }

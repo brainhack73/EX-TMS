@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ShareMatchService">
+	<select id="getShareMatchList" resultType="CHashMap">
+		SELECT /* [ShareMatchService.query][getShareMatchList][공유자원 매칭내역 조회][Han Seong Jin][2025-01-30] */
+			   CM.MAT_NO AS "MAT_NO"
+			 , CM.MAT_CD AS "MAT_CD"
+			 , SMCI.SH_ID AS "SH_ID"
+			 , CM.SUP_ID AS "SUP_ID" 
+			 , TUI.USER_PHONE AS "SUP_PHONE"
+			 , CM.CON_ID AS "CON_ID" 
+			 , TUI2.USER_PHONE AS "CON_PHONE"
+			 , SMCI.MAT_CD_NM AS "MAT_CD_NM"
+			 , SMCI.SH_NM AS "SH_NM"
+			 , SMCI.SH_SIZE AS "SH_SIZE"
+			 , TO_CHAR(SM.SH_ST_DT, 'YYYY-MM-DD') AS "SH_ST_DT" 
+			 , SMCI.SH_PRD_DT AS "SH_PRD_DT"
+			 , CASE WHEN SMCI.SH_USE_YN = 'R' THEN '매칭대기'
+			 		WHEN SMCI.SH_USE_YN = 'A' THEN '승인대기'
+					WHEN SMCI.SH_USE_YN = 'S' THEN '매칭완료'
+					WHEN SMCI.SH_USE_YN = 'E' THEN '종료'
+				END AS "SH_USE_YN_NM"
+			 , CASE WHEN CM.HIDE_YN = 'Y' THEN '숨김'
+			 		ELSE ''
+			 	END AS "HIDE_YN"
+		  FROM CM_MATCH CM 
+		  LEFT JOIN SH_MATCH SM 
+		    ON CM.MAT_NO = SM.MAT_NO
+		  LEFT JOIN TB_USER_INFO TUI
+		    ON CM.SUP_ID = TUI.USER_ID 
+		  LEFT JOIN TB_USER_INFO TUI2
+		    ON CM.CON_ID = TUI2.USER_ID  
+		  LEFT JOIN FN_SHARE_MATCH_CM_INFO(CM.MAT_CD, CM.SH_NO) SMCI
+		    ON CM.SH_NO = SMCI.SH_NO
+		 WHERE CM.DEL_YN = 'N'
+		   AND SMCI.DEL_YN = 'N'
+		 <if test="s_userType != null and !s_userType.equals('MANAGEMENT')">
+		   AND CM.HIDE_YN = 'N'
+		 </if>
+		 <if test="shUseYn != null and !shUseYn.equals('')">
+		   AND SMCI.SH_USE_YN = #{shUseYn}
+		 </if>
+		 <if test="matCd != null and !matCd.equals('')">
+		   AND CM.MAT_CD = #{matCd}
+		 </if>
+		 <if test="searchTxt != null and !searchTxt.equals('')">
+		   AND ( 
+		   		SMCI.SH_NM LIKE CONCAT('%', #{searchTxt}, '%') 
+		   			OR TUI.USER_PHONE LIKE CONCAT('%', #{searchTxt}, '%')
+		   			OR TUI2.USER_PHONE LIKE CONCAT('%', #{searchTxt}, '%')
+		   		)
+		 </if>
+	</select>
+	
+	<update id="updateHideYn">
+		UPDATE /* [ShareMatchService.query][updateHideYn][숨김여부 수정][Han Seong Jin][2025-01-30] */
+        	   CM_MATCH
+           SET HIDE_YN = #{hideYn}
+			 , UP_USER_ID = #{s_userId}
+			 , UP_DT = NOW()
+		 WHERE MAT_NO = #{matNo}
+	</update>
+</mapper>

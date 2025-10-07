@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ShareReqService">
+	<select id="getShareReqList" resultType="CHashMap">
+		SELECT /* [ShareBoardService.query][getShareBoardList][공유자원 문의내역 조회][Han Seong Jin][2024-10-28] */
+			   SRB.REQ_ID AS "REQ_ID" 
+			 , SRB.REQ_TYPE AS "REQ_TYPE" 
+			 , CASE WHEN SRB.REQ_TYPE = 'W' THEN '창고'
+			 		WHEN SRB.REQ_TYPE = 'C' THEN '차량'
+			 		WHEN SRB.REQ_TYPE = 'E' THEN '기자재'
+			 		WHEN SRB.REQ_TYPE = 'M' THEN '인력'
+			 		WHEN SRB.REQ_TYPE = 'O' THEN '기타'
+			 	END AS "REQ_TYPE_NM"
+			 , SRB.CON_ID AS "CON_ID" 
+			 , SRB.SUP_ID AS "SUP_ID" 
+			 , CONCAT(SRB.PHONE1,'-',SRB.PHONE2,'-',SRB.PHONE3) AS "PHONE_NUM"
+			 , SRB.EMAIL AS "EMAIL"
+			 , SRB.REQ_SUBJECT AS "REQ_SUBJECT"
+			 , SRB.REQ_MARK AS "REQ_MARK"
+			 , SRB.MATCH_YN AS "MATCH_YN"
+			 , TO_CHAR(SRB.RES_DT, 'YYYY-MM-DD') AS "RES_DT"
+			 , CASE WHEN SRB.RES_DT IS NULL THEN 'N'
+			 		ELSE 'Y'
+			 	END AS "ANSWER_YN"
+			 , CASE WHEN SRB.RES_DT IS NULL THEN ''
+			 		ELSE '완료'
+			 	END AS "ANSWER_YN_NM"
+			 , SRB.RES_MARK AS "RES_MARK"
+			 , TO_CHAR(SRB.IN_DT, 'YYYY-MM-DD') AS "IN_DT"
+		  FROM SH_REQ_BOARD SRB 
+		 WHERE SRB.DEL_YN = 'N'
+		 <if test="reqType != null and !reqType.equals('')">
+		   AND SRB.REQ_TYPE = #{reqType}
+		 </if>
+		 <if test="searchTxt != null and !searchTxt.equals('')">
+		   AND ( SRB.REQ_SUBJECT LIKE CONCAT('%', #{searchTxt}, '%') 
+		   		OR SRB.REQ_MARK LIKE CONCAT('%', #{searchTxt}, '%') ) 
+		 </if>
+		 ORDER BY SRB.IN_DT DESC
+	</select>
+	
+	<insert id="insertReqBoard">
+        INSERT /* [ShareReqService.query][insertReqBoard][자원요청 등록][Han Seong Jin][2025-01-31] */
+	          INTO SH_REQ_BOARD (
+	               REQ_ID
+				 , REQ_TYPE
+				 , CON_ID
+				 , PHONE1
+				 , PHONE2
+				 , PHONE3
+				 , EMAIL
+				 , REQ_SUBJECT
+				 , REQ_MARK
+				 , AGREE_YN
+				 , DEL_YN
+				 , IN_USER_ID
+				 , IN_DT
+				 , UP_USER_ID
+				 , UP_DT
+		)
+	    VALUES (   CONCAT('RQ', LPAD(CAST(NEXTVAL('sq_sh_req_board_seq') AS VARCHAR(8)), 8, '0'))
+				 , #{reqType}
+				 , #{s_userId}
+				 , #{phone1}
+				 , #{phone2}
+				 , #{phone3}
+				 , #{email}
+				 , #{reqSubject}
+				 , #{reqMark}
+				 , #{agreeYn}
+				 , 'N'
+				 , #{s_userId}
+				 , NOW()
+				 , #{s_userId}
+				 , NOW()
+		)
+	</insert>
+	
+	<update id="updateReqBoard">
+		UPDATE /* [ShareReqService.query][updateReqBoard][자원요청 수정][Han Seong Jin][2024-01-31] */
+        	   SH_REQ_BOARD
+           SET REQ_MARK = #{reqMark}
+			 , UP_USER_ID = #{s_userId}
+			 , UP_DT = NOW()
+		 WHERE REQ_ID = #{reqId}
+	</update>
+	
+	<update id="deleteReqBoard">
+		UPDATE /* [ShareReqService.query][deleteReqBoard][자원요청 삭제][Han Seong Jin][2024-01-31] */
+        	   SH_REQ_BOARD
+           SET DEL_YN = 'N'
+			 , UP_USER_ID = #{s_userId}
+			 , UP_DT = NOW()
+		 WHERE REQ_ID = #{reqId}
+	</update>
+	
+	<update id="insertResBoard">
+		UPDATE /* [ShareReqService.query][insertResBoard][자원요청 답변 등록][Han Seong Jin][2024-01-31] */
+        	   SH_REQ_BOARD
+           SET SUP_ID = #{s_userId} 
+           	 , RES_MARK = #{resMark}
+			 , RES_DT = NOW()
+			 , UP_USER_ID = #{s_userId}
+			 , UP_DT = NOW()
+		 WHERE REQ_ID = #{reqId}
+	</update>
+	
+	<update id="updateResBoard">
+		UPDATE /* [ShareReqService.query][updateResBoard][자원요청 답변 수정][Han Seong Jin][2024-01-31] */
+        	   SH_REQ_BOARD
+           SET RES_MARK = #{resMark}
+			 , RES_DT = NOW()
+			 , UP_USER_ID = #{s_userId}
+			 , UP_DT = NOW()
+		 WHERE REQ_ID = #{reqId}
+	</update>
+	
+	<update id="deleteResBoard">
+		UPDATE /* [ShareReqService.query][deleteResBoard][답변 삭제][Han Seong Jin][2024-01-31] */
+        	   SH_REQ_BOARD
+           SET RES_MARK = NULL
+			 , RES_DT = NULL
+			 , UP_USER_ID = #{s_userId}
+			 , UP_DT = NOW()
+		 WHERE REQ_ID = #{reqId}
+	</update>
+	
+	<update id="saveReqMatch">
+		UPDATE /* [ShareReqService.query][saveReqMatch][자원요청 완료][Han Seong Jin][2024-01-31] */
+        	   SH_REQ_BOARD
+           SET MATCH_YN = 'Y'
+			 , UP_USER_ID = #{s_userId}
+			 , UP_DT = NOW()
+		 WHERE REQ_ID = #{reqId}
+	</update>
+</mapper>

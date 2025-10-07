@@ -1,0 +1,5 @@
+<configuration>
+    <typeAliases>
+        <package name="com.api.utils.mybatis.aliases"/>
+    </typeAliases>
+</configuration>

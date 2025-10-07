@@ -1,0 +1,54 @@
+#SSL 적용 주석
+#server:
+#  port: 9090
+#  ssl:
+#    enabled: true
+#    key-store: file:/opt/certs/keystore.p12
+#    key-store-password: 1q2w3e$R%T
+#    key-store-type: PKCS12
+#    key-alias: tomcat
+# 운영 환경 설정
+spring:
+  datasource:
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME:postgres}
+    hikari:
+      schema: slp
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+# CORS 설정
+cors:
+  allowed-origins: http://43.201.150.63:8082
+  allowed-headers: Authorization,Content-Type,site-id
+  allowed-methods: GET,POST
+  allow-credentials: true
+  max-age: 3600
+# 운영 환경 로깅 설정
+minio:
+  url: ${MINIO_URL}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket-name: ${MINIO_BUCKET}
+jwt:
+  secret: ${JWT_SECRET}
+  refresh-secret: ${JWT_REFRESH_SECRET}`
+  token-validity-in-seconds: "3600"
+  refresh-token-validity-in-seconds: "86400"
+server:
+  port: '9090'
